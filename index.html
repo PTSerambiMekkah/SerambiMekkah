@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pesantren Terpadu Serambi Mekkah</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#15683a;--gd:#0c3b22;--y:#c9971c;--bg:#f4f7f2;--t:#14231a;--m:#5b6b60}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.65 'Nunito Sans',sans-serif;color:var(--t);background:var(--bg)}
+h1,h2,h3{font-family:Amiri,serif;line-height:1.2;margin:0 0 .5em}
+h1{font-size:clamp(2.2rem,6vw,3.6rem)}h2{font-size:2rem;color:var(--gd)}h3{font-size:1.35rem}
+a{color:var(--g)}
+img{max-width:100%}
+header{background:var(--gd);position:sticky;top:0;z-index:5}
+.top{max-width:1050px;margin:auto;display:flex;align-items:center;gap:14px;padding:10px 20px;flex-wrap:wrap}
+.top .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 1.2rem Amiri,serif;margin-right:auto}
+.top .brand img{height:44px}
+nav a{color:#d7e8dc;text-decoration:none;padding:6px 10px;border-radius:6px;font-weight:600}
+nav a:hover,nav a.on{color:#fff;background:var(--g)}
+.hero{background:var(--gd);color:#fff;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 2px,transparent 2px 26px),repeating-linear-gradient(-45deg,rgba(255,255,255,.04) 0 2px,transparent 2px 26px)}
+.hero>div{max-width:1050px;margin:auto;padding:70px 20px;display:flex;align-items:center;gap:40px;flex-wrap:wrap}
+.hero .tx{flex:1 1 380px}.hero p{font-size:1.2rem;color:#d7e8dc;max-width:34em}
+.hero img{width:220px;max-width:50%;background:#fff;border-radius:50%;padding:14px}
+.btn{display:inline-block;background:var(--y);color:#2b1f00;font:700 1rem 'Nunito Sans',sans-serif;border:0;border-radius:8px;padding:11px 22px;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}.btn.o{background:none;border:2px solid var(--g);color:var(--g)}
+.wrap{max-width:1050px;margin:auto;padding:46px 20px}
+.wrap p{max-width:44em}
+.news a.item{display:flex;gap:18px;padding:18px 0;border-top:1px solid #cfdad2;text-decoration:none;color:inherit}
+.news .item img{width:200px;height:130px;object-fit:cover;border-radius:6px;flex:none}
+.news small,.meta{color:var(--m)}
+.news p{margin:.2em 0 0;color:var(--m)}
+.post img.cover{width:100%;max-height:420px;object-fit:cover;border-radius:8px;margin:12px 0}
+footer{background:var(--gd);color:#c4d8ca;margin-top:30px}
+footer div{max-width:1050px;margin:auto;padding:28px 20px}
+label{display:block;margin:14px 0 4px;font-weight:700}
+input,textarea{width:100%;font:inherit;padding:9px 11px;border:1px solid #b6c5ba;border-radius:6px;background:#fff}
+input:focus,textarea:focus,a:focus-visible,button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+form{max-width:640px}
+.bar{display:flex;justify-content:space-between;align-items:center}
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #cfdad2}
+.note{background:#fff7dd;border-left:4px solid var(--y);padding:10px 14px;margin:0 0 20px}
+@media(max-width:600px){.news a.item{flex-direction:column}.news .item img{width:100%;height:170px}}
+</style>
+</head>
+<body>
+<header><div class="top">
+  <a class="brand" href="#beranda"><img src="logo.png" alt="Logo PTSM">Pesantren Terpadu Serambi Mekkah</a>
+  <nav><a href="#beranda">Beranda</a><a href="#tentang">Tentang Kami</a><a href="#berita">Berita</a><a href="#kontak">Kontak</a><a href="#admin">Admin</a></nav>
+</div></header>
+<main id="app"></main>
+<footer><div id="foot"></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// ====== ISI DUA BARIS INI (Supabase > Project Settings > API) ======
+const CFG = { url: 'https://stkfyoewfthvgwdmwqtr.supabase.co', key: 'sb_publishable_shee8a4mO93Aih2j87cJ-Q_39nMyf_h' };   // url = Project URL, key = anon public key
+// ===================================================================
+
+// Isi bawaan situs. Semua ini bisa diubah dari Panel Admin.
+const DEF = {
+  hero_title: 'Pesantren Terpadu Serambi Mekkah',
+  hero_sub: 'Mendidik generasi Qur\'ani yang unggul dalam ilmu dan akhlak.',
+  tentang: 'Tulis profil singkat pesantren di sini.',
+  sejarah: 'Tulis sejarah pesantren di sini.',
+  visi: 'Tulis visi pesantren di sini.',
+  misi: 'Tulis misi pesantren di sini.',
+  alamat: 'Padang Panjang, Sumatera Barat',
+  telepon: '',
+  email: ''
+};
+const LBL = {hero_title:'Judul beranda',hero_sub:'Kalimat di bawah judul',tentang:'Profil singkat',sejarah:'Sejarah',visi:'Visi',misi:'Misi',alamat:'Alamat',telepon:'Telepon / WhatsApp',email:'Email'};
+const LONG = ['tentang','sejarah','visi','misi'];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nl = t => esc(t).replace(/\n/g, '<br>');
+const tgl = d => new Date(d).toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'});
+
+const ok = !!(CFG.url && CFG.key);
+const sb = ok ? supabase.createClient(CFG.url, CFG.key) : null;
+let S = {...DEF}, user = null;
+
+async function load() {
+  if (!ok) return;
+  const {data} = await sb.from('settings').select('*');
+  (data || []).forEach(r => S[r.key] = r.value);
+  const {data:{session}} = await sb.auth.getSession();
+  user = session ? session.user : null;
+}
+async function posts(n) {
+  if (!ok) return [];
+  let q = sb.from('posts').select('*').order('created_at', {ascending:false});
+  if (n) q = q.limit(n);
+  const {data} = await q;
+  return data || [];
+}
+const item = p => `<a class="item" href="#berita/${p.id}">${p.image_url ? `<img src="${esc(p.image_url)}" alt="">` : ''}<div><small>${tgl(p.created_at)}</small><h3>${esc(p.title)}</h3><p>${esc((p.body || '').slice(0, 140))}…</p></div></a>`;
+
+async function route() {
+  const [r, id] = (location.hash.slice(1) || 'beranda').split('/');
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + r));
+  const A = $('#app'); window.scrollTo(0, 0);
+  $('#foot').innerHTML = `<b>Pesantren Terpadu Serambi Mekkah</b><br>${esc(S.alamat)}${S.telepon ? '<br>' + esc(S.telepon) : ''}${S.email ? '<br>' + esc(S.email) : ''}<br><small>© ${new Date().getFullYear()} Yayasan Pendidikan Bahar Yusuf Padang Panjang</small>`;
+
+  if (r === 'beranda') {
+    const ps = await posts(3);
+    A.innerHTML = `<section class="hero"><div><div class="tx"><h1>${esc(S.hero_title)}</h1><p>${esc(S.hero_sub)}</p><a class="btn" href="#tentang">Kenali kami</a></div><img src="logo.png" alt="Logo PTSM"></div></section>
+    <section class="wrap"><h2>Profil singkat</h2><p>${nl(S.tentang)}</p></section>
+    <section class="wrap news"><div class="bar"><h2>Berita terbaru</h2><a href="#berita">Semua berita</a></div>${ps.map(item).join('') || '<p>Belum ada berita.</p>'}</section>`;
+  } else if (r === 'tentang') {
+    A.innerHTML = `<section class="wrap"><h2>Sejarah</h2><p>${nl(S.sejarah)}</p><h2>Visi</h2><p>${nl(S.visi)}</p><h2>Misi</h2><p>${nl(S.misi)}</p></section>`;
+  } else if (r === 'berita' && !id) {
+    const ps = await posts();
+    A.innerHTML = `<section class="wrap news"><h2>Berita</h2>${ps.map(item).join('') || '<p>Belum ada berita.</p>'}</section>`;
+  } else if (r === 'berita') {
+    const {data} = ok ? await sb.from('posts').select('*').eq('id', id).maybeSingle() : {};
+    A.innerHTML = data
+      ? `<section class="wrap post"><a href="#berita">Kembali ke berita</a><h2>${esc(data.title)}</h2><div class="meta">${tgl(data.created_at)}</div>${data.image_url ? `<img class="cover" src="${esc(data.image_url)}" alt="">` : ''}<p>${nl(data.body)}</p></section>`
+      : '<section class="wrap"><h2>Berita tidak ditemukan</h2><a href="#berita">Kembali ke berita</a></section>';
+  } else if (r === 'kontak') {
+    A.innerHTML = `<section class="wrap"><h2>Kontak</h2><p>${nl(S.alamat)}</p>${S.telepon ? `<p>Telepon / WhatsApp: ${esc(S.telepon)}</p>` : ''}${S.email ? `<p>Email: ${esc(S.email)}</p>` : ''}</section>`;
+  } else if (r === 'admin') {
+    adminPage();
+  } else {
+    location.hash = '#beranda';
+  }
+}
+
+async function adminPage() {
+  const A = $('#app');
+  if (!ok) { A.innerHTML = '<section class="wrap"><h2>Admin</h2><p class="note">Supabase belum tersambung. Isi <b>CFG.url</b> dan <b>CFG.key</b> di bagian atas script pada index.html.</p></section>'; return; }
+  if (!user) {
+    A.innerHTML = `<section class="wrap"><h2>Masuk admin</h2><form id="lf"><label for="em">Email</label><input id="em" type="email" required><label for="pw">Kata sandi</label><input id="pw" type="password" required><p><button class="btn">Masuk</button></p></form></section>`;
+    $('#lf').onsubmit = async e => {
+      e.preventDefault();
+      const {error} = await sb.auth.signInWithPassword({email: $('#em').value, password: $('#pw').value});
+      if (error) return alert('Gagal masuk: ' + error.message);
+      await load(); route();
+    };
+    return;
+  }
+  const ps = await posts();
+  A.innerHTML = `<section class="wrap"><div class="bar"><h2>Panel admin</h2><button id="out" class="btn o">Keluar</button></div>
+  <h3>Isi situs</h3>
+  <form id="sf">${Object.keys(DEF).map(k => `<label>${LBL[k]}<textarea name="${k}" rows="${LONG.includes(k) ? 5 : 2}">${esc(S[k])}</textarea></label>`).join('')}<p><button class="btn">Simpan isi situs</button></p></form>
+  <h3>Tulis berita</h3>
+  <form id="pf"><input type="hidden" name="pid"><input type="hidden" name="image_url">
+    <label>Judul<input name="title" required></label>
+    <label>Foto (boleh kosong)<input type="file" name="file" accept="image/*"></label>
+    <label>Isi berita<textarea name="body" rows="8" required></textarea></label>
+    <p><button class="btn">Terbitkan berita</button></p></form>
+  <h3>Daftar berita</h3>
+  ${ps.map(p => `<div class="row"><span>${esc(p.title)}</span><span><a href="#" data-e="${p.id}">Edit</a> | <a href="#" data-d="${p.id}">Hapus</a></span></div>`).join('') || '<p>Belum ada berita.</p>'}</section>`;
+
+  $('#out').onclick = async () => { await sb.auth.signOut(); user = null; route(); };
+
+  $('#sf').onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const rows = [...f.keys()].map(k => ({key: k, value: f.get(k)}));
+    const {error} = await sb.from('settings').upsert(rows);
+    if (error) return alert('Gagal menyimpan: ' + error.message);
+    rows.forEach(r => S[r.key] = r.value);
+    alert('Isi situs tersimpan.');
+  };
+
+  $('#pf').onsubmit = async e => {
+    e.preventDefault();
+    const E = e.target.elements, file = E.file.files[0];
+    let img = E.image_url.value;
+    if (file) {
+      const n = Date.now() + '-' + file.name.replace(/[^\w.]/g, '_');
+      const up = await sb.storage.from('media').upload(n, file);
+      if (up.error) return alert('Gagal unggah foto: ' + up.error.message);
+      img = sb.storage.from('media').getPublicUrl(n).data.publicUrl;
+    }
+    const row = {title: E.title.value, body: E.body.value, image_url: img || null};
+    const {error} = E.pid.value ? await sb.from('posts').update(row).eq('id', E.pid.value) : await sb.from('posts').insert(row);
+    if (error) return alert('Gagal menerbitkan: ' + error.message);
+    adminPage();
+  };
+
+  A.querySelectorAll('[data-e]').forEach(a => a.onclick = ev => {
+    ev.preventDefault();
+    const p = ps.find(x => x.id == a.dataset.e), E = $('#pf').elements;
+    E.pid.value = p.id; E.title.value = p.title; E.body.value = p.body; E.image_url.value = p.image_url || '';
+    $('#pf').scrollIntoView();
+  });
+  A.querySelectorAll('[data-d]').forEach(a => a.onclick = async ev => {
+    ev.preventDefault();
+    if (!confirm('Hapus berita ini?')) return;
+    const {error} = await sb.from('posts').delete().eq('id', a.dataset.d);
+    if (error) return alert('Gagal menghapus: ' + error.message);
+    adminPage();
+  });
+}
+
+window.addEventListener('hashchange', route);
+load().then(route);
+</script>
+</body>
+</html>
