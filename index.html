@@ -35,7 +35,19 @@ nav a:hover,nav a.on{color:#fff;background:var(--g)}
 .news p{margin:.2em 0 0;color:var(--m)}
 .post img.cover{width:100%;max-height:420px;object-fit:cover;border-radius:8px;margin:12px 0}
 footer{background:var(--gd);color:#c4d8ca;margin-top:30px}
-footer div{max-width:1050px;margin:auto;padding:28px 20px}
+.fgrid{max-width:1050px;margin:auto;padding:44px 20px 28px;display:grid;grid-template-columns:1.2fr 1fr 1.3fr 1fr;gap:30px}
+footer h4{font:700 .95rem 'Nunito Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff;margin:0 0 14px}
+.fbrand{display:flex;align-items:center;gap:10px;color:#fff;font:700 1.15rem/1.25 Amiri,serif}
+.fbrand img{height:48px;background:#fff;border-radius:50%;padding:3px}
+.badges{display:flex;flex-wrap:wrap;gap:8px}.badges span{background:rgba(255,255,255,.08);color:var(--y);border-radius:99px;padding:3px 12px;font-size:.8rem;font-weight:600}
+.flinks a{display:block;color:#c4d8ca;text-decoration:none;padding:4px 0}.flinks a:hover{color:#fff}
+.fc{display:flex;gap:10px;margin:0 0 12px;align-items:flex-start}.fc svg{flex:none;margin-top:4px;color:var(--y)}
+.soc{display:flex;gap:10px;margin-bottom:18px}.soc a{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;color:#fff}.soc a:hover{background:var(--g)}
+.btn.pill{border-radius:99px;display:inline-flex;gap:8px;align-items:center;padding:11px 20px;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.fbot{border-top:1px solid rgba(255,255,255,.1);text-align:center;padding:18px 20px;font-size:.9rem}
+.wa{position:fixed;right:20px;bottom:20px;width:54px;height:54px;border-radius:50%;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.35);z-index:9}
+@media(max-width:800px){.fgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.fgrid{grid-template-columns:1fr}}
 label{display:block;margin:14px 0 4px;font-weight:700}
 input,textarea,select{width:100%;font:inherit;padding:9px 11px;border:1px solid #b6c5ba;border-radius:6px;background:#fff}
 input:focus,textarea:focus,a:focus-visible,button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
@@ -61,7 +73,7 @@ form{max-width:640px}
   <nav><a href="#beranda">Beranda</a><a href="#tentang">Tentang Kami</a><a href="#berita">Berita</a><a href="#galeri">Galeri</a><a href="#video">Video</a><a href="#ekskul">Ekskul</a><a href="#prestasi">Prestasi</a><a href="#perpustakaan">Perpustakaan</a><a href="#psb">PSB</a><a href="#pembayaran">Pembayaran</a><a href="#kontak">Kontak</a><a href="#admin">Admin</a><a href="#" id="lg" title="Language">EN</a></nav>
 </div></header>
 <main id="app"></main>
-<footer><div id="foot"></div></footer>
+<footer id="foot"></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -81,10 +93,13 @@ const DEF = {
   telepon: '',
   email: '',
   psb_info: 'Tulis syarat, jadwal, dan biaya pendaftaran santri baru di sini.',
-  donasi: 'Tulis informasi pembayaran di sini: nama bank, nomor rekening, atas nama.'
+  donasi: 'Tulis informasi pembayaran di sini: nama bank, nomor rekening, atas nama.',
+  footer_tagline: 'Mendidik generasi Qur\'ani yang unggul dalam ilmu dan akhlak.',
+  badges: '',
+  facebook: '', instagram: '', youtube: '', tiktok: '', whatsapp: ''
 };
-const LBL = {hero_title:'Judul beranda',hero_sub:'Kalimat di bawah judul',tentang:'Profil singkat',sejarah:'Sejarah',visi:'Visi',misi:'Misi',alamat:'Alamat',telepon:'Telepon / WhatsApp (satu nomor per baris)',email:'Email',psb_info:'Info PSB (syarat, jadwal, biaya)',donasi:'Info pembayaran (rekening, atas nama)'};
-const LONG = ['tentang','sejarah','visi','misi','psb_info','donasi'];
+const LBL = {hero_title:'Judul beranda',hero_sub:'Kalimat di bawah judul',tentang:'Profil singkat',sejarah:'Sejarah',visi:'Visi',misi:'Misi',alamat:'Alamat',telepon:'Telepon / WhatsApp (satu nomor per baris)',email:'Email',psb_info:'Info PSB (syarat, jadwal, biaya)',donasi:'Info pembayaran (rekening, atas nama)',footer_tagline:'Slogan di footer',badges:'Lencana footer (satu per baris, contoh: Terakreditasi A)',facebook:'Link Facebook (https://...)',instagram:'Link Instagram (https://...)',youtube:'Link YouTube (https://...)',tiktok:'Link TikTok (https://...)',whatsapp:'Nomor WhatsApp tombol melayang (kosong = pakai nomor telepon pertama)'};
+const LONG = ['tentang','sejarah','visi','misi','psb_info','donasi','badges'];
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -130,6 +145,18 @@ const vid = u => {
   return {emb: '', th: ''};
 };
 
+const svg = (p, z = 18) => `<svg viewBox="0 0 24 24" width="${z}" height="${z}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const ICON = {
+  pin: svg('<path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/>'),
+  tel: svg('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>'),
+  mail: svg('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>'),
+  facebook: svg('<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>'),
+  instagram: svg('<rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.4a4 4 0 1 1-7.9 1.2 4 4 0 0 1 7.9-1.2z"/><path d="M17.5 6.5h.01"/>'),
+  youtube: svg('<path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><path d="m9.75 15.02 5.75-3.27-5.75-3.27z"/>'),
+  tiktok: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>',
+  wa: svg('<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>', 26),
+  arrow: svg('<path d="M5 12h14M12 5l7 7-7 7"/>', 16)
+};
 const EN = {
   'Beranda':'Home','Tentang Kami':'About Us','Berita':'News','Galeri':'Gallery','Video':'Video','Ekskul':'Extracurricular','Prestasi':'Achievements','Perpustakaan':'Library','PSB':'Admissions','Pembayaran':'Payment','Kontak':'Contact',
   'Daftar santri baru':'Apply now','Kenali kami':'About us','Profil singkat':'Profile','Berita terbaru':'Latest news','Semua berita':'All news','Belum ada berita.':'No news yet.',
@@ -139,7 +166,7 @@ const EN = {
   'Tempat lahir':'Place of birth','Tanggal lahir':'Date of birth','Asal sekolah':'Previous school','Jenjang yang dituju':'Level applying for',
   'Nama orang tua / wali':"Parent / guardian's name",'No. HP / WhatsApp wali':"Guardian's phone / WhatsApp",'Alamat lengkap':'Full address','Kirim pendaftaran':'Submit application',
   'Terima kasih, pendaftaran sudah kami terima. Panitia akan menghubungi wali melalui nomor yang diisi.':'Thank you, we have received your application. The committee will contact the guardian via the number provided.',
-  'Telepon / WhatsApp:':'Phone / WhatsApp:'
+  'Telepon / WhatsApp:':'Phone / WhatsApp:','Tautan':'Links','Ikuti Kami':'Follow Us','Daftar PSB':'Apply','Penerimaan Santri Baru':'Student Admissions','Video Sekolah':'School Videos','Hak cipta dilindungi.':'All rights reserved.'
 };
 function tr(root) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -163,7 +190,19 @@ async function route0() {
   const [r, id] = (location.hash.slice(1) || 'beranda').split('/');
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + r));
   const A = $('#app'); window.scrollTo(0, 0);
-  $('#foot').innerHTML = `<b>Pesantren Terpadu Serambi Mekkah</b><br>${esc(c('alamat'))}${S.telepon ? '<br>' + nl(S.telepon) : ''}${S.email ? '<br>' + esc(S.email) : ''}<br><small>© ${new Date().getFullYear()} Yayasan Pendidikan Bahar Yusuf Padang Panjang</small>`;
+  const tl = String(S.telepon || '').split('\n').map(x => x.trim()).filter(Boolean);
+  const bd = String(c('badges') || '').split('\n').map(x => x.trim()).filter(Boolean);
+  const soc = [['facebook','Facebook'],['instagram','Instagram'],['youtube','YouTube'],['tiktok','TikTok']].filter(([k]) => /^https?:\/\//.test(S[k] || '')).map(([k, n]) => `<a href="${safe(S[k])}" target="_blank" rel="noopener" aria-label="${n}">${ICON[k]}</a>`).join('');
+  let wa = String(S.whatsapp || tl[0] || '').match(/\+?\d[\d\s-]{6,}/);
+  wa = wa ? wa[0].replace(/\D/g, '').replace(/^0/, '62') : '';
+  $('#foot').innerHTML = `<div class="fgrid">
+    <div><div class="fbrand"><img src="logo.png" alt="">Pesantren Terpadu Serambi Mekkah</div><p>${esc(c('footer_tagline'))}</p>${bd.length ? `<div class="badges">${bd.map(b => `<span>${esc(b)}</span>`).join('')}</div>` : ''}</div>
+    <div class="flinks"><h4>Tautan</h4><a href="#tentang">Tentang Kami</a><a href="#psb">Penerimaan Santri Baru</a><a href="#berita">Berita</a><a href="#galeri">Galeri</a><a href="#video">Video Sekolah</a><a href="#perpustakaan">Perpustakaan</a><a href="#pembayaran">Pembayaran</a><a href="#kontak">Kontak</a></div>
+    <div><h4>Kontak</h4><div class="fc">${ICON.pin}<span>${nl(c('alamat'))}</span></div>${tl.map(x => `<div class="fc">${ICON.tel}<span>${esc(x)}</span></div>`).join('')}${S.email ? `<div class="fc">${ICON.mail}<a href="mailto:${esc(S.email)}" style="color:inherit">${esc(S.email)}</a></div>` : ''}</div>
+    <div><h4>Ikuti Kami</h4>${soc ? `<div class="soc">${soc}</div>` : ''}<a class="btn pill" href="#psb">Daftar PSB ${ICON.arrow}</a></div>
+  </div>
+  <div class="fbot"><span>© ${new Date().getFullYear()} Pesantren Terpadu Serambi Mekkah.</span> <span>Hak cipta dilindungi.</span></div>
+  ${wa ? `<a class="wa" href="https://wa.me/${wa}" target="_blank" rel="noopener" aria-label="WhatsApp">${ICON.wa}</a>` : ''}`;
 
   if (r === 'beranda') {
     const ps = await posts(3);
@@ -237,7 +276,7 @@ async function adminPage() {
   const ps = await posts();
   A.innerHTML = `<section class="wrap"><div class="bar"><h2>Panel admin</h2><button id="out" class="btn o">Keluar</button></div>
   <h3>Isi situs</h3>
-  <form id="sf">${Object.keys(DEF).map(k => `<label>${LBL[k]}<textarea name="${k}" rows="${LONG.includes(k) ? 5 : 2}">${esc(S[k])}</textarea></label>` + (['telepon','email'].includes(k) ? '' : `<label>${LBL[k]} (English)<textarea name="${k}_en" rows="${LONG.includes(k) ? 5 : 2}">${esc(S[k + '_en'] || '')}</textarea></label>`)).join('')}<p><button class="btn">Simpan isi situs</button></p></form>
+  <form id="sf">${Object.keys(DEF).map(k => `<label>${LBL[k]}<textarea name="${k}" rows="${LONG.includes(k) ? 5 : 2}">${esc(S[k])}</textarea></label>` + (['telepon','email','facebook','instagram','youtube','tiktok','whatsapp'].includes(k) ? '' : `<label>${LBL[k]} (English)<textarea name="${k}_en" rows="${LONG.includes(k) ? 5 : 2}">${esc(S[k + '_en'] || '')}</textarea></label>`)).join('')}<p><button class="btn">Simpan isi situs</button></p></form>
   <h3>Tulis berita</h3>
   <form id="pf"><input type="hidden" name="pid"><input type="hidden" name="image_url">
     <label>Judul<input name="title" required></label>
