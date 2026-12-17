@@ -46,6 +46,23 @@ footer h4{font:700 .95rem 'Nunito Sans',sans-serif;letter-spacing:.06em;text-tra
 .btn.pill{border-radius:99px;display:inline-flex;gap:8px;align-items:center;padding:11px 20px;box-shadow:0 6px 16px rgba(0,0,0,.3)}
 .fbot{border-top:1px solid rgba(255,255,255,.1);text-align:center;padding:18px 20px;font-size:.9rem}
 .wa{position:fixed;right:20px;bottom:20px;width:54px;height:54px;border-radius:50%;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.35);z-index:9}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:2px}
+.dd{position:relative}
+.ddb{display:inline-flex;align-items:center;gap:4px;position:relative;background:none;border:0;cursor:pointer;font:inherit;font-weight:600;color:#d7e8dc;padding:6px 8px;border-radius:6px}
+.ddb::after{content:"";position:absolute;left:8px;right:8px;bottom:2px;height:2px;background:var(--y);transform:scaleX(0);transform-origin:left;transition:transform .3s ease}
+.ddb:hover,.dd.open .ddb,.ddb.on{color:#fff;background:var(--g)}
+.ddb:hover::after,.dd.open .ddb::after,.ddb.on::after{transform:scaleX(1)}
+.chev{transition:transform .3s}
+.ddp{position:absolute;left:0;top:100%;min-width:15rem;padding-top:10px;opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .2s,transform .2s,visibility .2s;z-index:30}
+.ddi{background:#fff;border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.28);padding:8px 0;overflow:hidden}
+nav .ddp a{display:block;padding:11px 20px;color:#2c3a31;font-weight:700;font-size:.95rem;border-radius:0;transition:background .2s,padding .2s,color .2s}
+nav .ddp a::after{display:none}
+nav .ddp a:hover{background:#eaf3ec;color:var(--gd);padding-left:26px}
+nav .ddp a.on{background:#eaf3ec;color:var(--g)}
+.dd.open .ddp{opacity:1;visibility:visible;transform:none}
+.dd.open .chev{transform:rotate(180deg)}
+@media(hover:hover){.dd:hover .ddp{opacity:1;visibility:visible;transform:none}.dd:hover .chev{transform:rotate(180deg)}}
+@media(max-width:760px){.dd{position:static}.ddp{left:12px;right:12px;min-width:0}}
 nav a{position:relative}
 nav a::after{content:"";position:absolute;left:8px;right:8px;bottom:2px;height:2px;background:var(--y);transform:scaleX(0);transform-origin:left;transition:transform .3s ease}
 nav a:hover::after,nav a.on::after{transform:scaleX(1)}
@@ -94,7 +111,7 @@ form{max-width:640px}
 <div id="prog"></div>
 <header><div class="top">
   <a class="brand" href="#beranda"><img src="logo.png" alt="Logo PTSM">Pesantren Terpadu Serambi Mekkah</a>
-  <nav><a href="#beranda">Beranda</a><a href="#tentang">Tentang Kami</a><a href="#berita">Berita</a><a href="#galeri">Galeri</a><a href="#video">Video</a><a href="#ekskul">Ekskul</a><a href="#prestasi">Prestasi</a><a href="#perpustakaan">Perpustakaan</a><a href="#psb">PSB</a><a href="#pembayaran">Pembayaran</a><a href="#kontak">Kontak</a><a href="#admin">Admin</a><a href="#" id="lg" title="Language">EN</a></nav>
+  <nav><a href="#beranda">Beranda</a><div class="dd"><button type="button" class="ddb" aria-haspopup="true" aria-expanded="false">Tentang Kami<svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddp"><div class="ddi"><a href="#tentang/profil">Profil Pesantren</a><a href="#tentang/sejarah">Sejarah</a><a href="#tentang/visi">Visi &amp; Misi</a></div></div></div><div class="dd"><button type="button" class="ddb" aria-haspopup="true" aria-expanded="false">Kesantrian<svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddp"><div class="ddi"><a href="#ekskul">Ekstrakurikuler</a><a href="#prestasi">Prestasi</a><a href="#galeri">Galeri</a><a href="#video">Video</a></div></div></div><a href="#berita">Berita</a><div class="dd"><button type="button" class="ddb" aria-haspopup="true" aria-expanded="false">Layanan<svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddp"><div class="ddi"><a href="#perpustakaan">Perpustakaan</a><a href="#psb">Penerimaan Santri Baru</a><a href="#pembayaran">Pembayaran</a></div></div></div><a href="#kontak">Kontak</a><a href="#admin">Admin</a><a href="#" id="lg" title="Language">EN</a></nav>
 </div></header>
 <main id="app"></main>
 <footer id="foot"></footer>
@@ -232,7 +249,7 @@ const EN = {
   'Tempat lahir':'Place of birth','Tanggal lahir':'Date of birth','Asal sekolah':'Previous school','Jenjang yang dituju':'Level applying for',
   'Nama orang tua / wali':"Parent / guardian's name",'No. HP / WhatsApp wali':"Guardian's phone / WhatsApp",'Alamat lengkap':'Full address','Kirim pendaftaran':'Submit application',
   'Terima kasih, pendaftaran sudah kami terima. Panitia akan menghubungi wali melalui nomor yang diisi.':'Thank you, we have received your application. The committee will contact the guardian via the number provided.',
-  'Telepon / WhatsApp:':'Phone / WhatsApp:','Tautan':'Links','Ikuti Kami':'Follow Us','Daftar PSB':'Apply','Penerimaan Santri Baru':'Student Admissions','Video Sekolah':'School Videos','Hak cipta dilindungi.':'All rights reserved.'
+  'Telepon / WhatsApp:':'Phone / WhatsApp:','Tautan':'Links','Ikuti Kami':'Follow Us','Daftar PSB':'Apply','Penerimaan Santri Baru':'Student Admissions','Video Sekolah':'School Videos','Hak cipta dilindungi.':'All rights reserved.','Profil Pesantren':'School Profile','Visi & Misi':'Vision & Mission','Kesantrian':'Student Life','Layanan':'Services'
 };
 function tr(root) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -255,7 +272,9 @@ async function route() {
 
 async function route0() {
   const [r, id] = (location.hash.slice(1) || 'beranda').split('/');
-  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + r));
+  const hs = location.hash || '#beranda';
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === hs || (a.getAttribute('href') === '#' + r && !a.closest('.ddp'))));
+  document.querySelectorAll('.dd').forEach(d => d.querySelector('.ddb').classList.toggle('on', !!d.querySelector('.ddp a.on')));
   const A = $('#app'); window.scrollTo(0, 0);
   const tl = String(S.telepon || '').split('\n').map(x => x.trim()).filter(Boolean);
   const bd = String(c('badges') || '').split('\n').map(x => x.trim()).filter(Boolean);
@@ -278,7 +297,12 @@ async function route0() {
     ${(() => { const st = String(c('statistik') || '').split('\n').map(x => x.trim()).filter(x => x.includes('|')); return st.length ? `<section class="wrap"><div class="stats">${st.map(x => { const [n, ...l] = x.split('|'); const d = parseInt(n.replace(/\D/g, ''), 10) || 0; return `<div class="stat"><b class="cnt" data-t="${d}" data-s="${esc(n.replace(/[\d.,\s]/g, ''))}">0</b><span>${esc(l.join('|').trim())}</span></div>`; }).join('')}</div></section>` : ''; })()}
     <section class="wrap news"><div class="bar"><h2>Berita terbaru</h2><a href="#berita">Semua berita</a></div>${ps.map(item).join('') || '<p>Belum ada berita.</p>'}</section>`;
   } else if (r === 'tentang') {
-    A.innerHTML = `<section class="wrap"><h2>Sejarah</h2><p>${nl(c('sejarah'))}</p><h2>Visi</h2><p>${nl(c('visi'))}</p><h2>Misi</h2><p>${nl(c('misi'))}</p></section>`;
+    const sec = {
+      profil: `<h2>Profil Pesantren</h2><p>${nl(c('tentang'))}</p>`,
+      sejarah: `<h2>Sejarah</h2><p>${nl(c('sejarah'))}</p>`,
+      visi: `<h2>Visi</h2><p>${nl(c('visi'))}</p><h2>Misi</h2><p>${nl(c('misi'))}</p>`
+    };
+    A.innerHTML = `<section class="wrap">${sec[id] || sec.profil + sec.sejarah + sec.visi}</section>`;
   } else if (r === 'berita' && !id) {
     const ps = await posts();
     A.innerHTML = `<section class="wrap news"><h2>Berita</h2>${ps.map(item).join('') || '<p>Belum ada berita.</p>'}</section>`;
@@ -468,6 +492,15 @@ const prog = () => {
 };
 addEventListener('scroll', prog, {passive: true});
 addEventListener('resize', prog);
+const closeDD = () => document.querySelectorAll('.dd.open').forEach(x => { x.classList.remove('open'); x.firstElementChild.setAttribute('aria-expanded', 'false'); });
+document.querySelectorAll('.ddb').forEach(b => b.onclick = e => {
+  e.stopPropagation();
+  const d = b.parentElement, was = d.classList.contains('open');
+  closeDD();
+  if (!was) { d.classList.add('open'); b.setAttribute('aria-expanded', 'true'); }
+});
+document.addEventListener('click', closeDD);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDD(); });
 $('#lg').onclick = e => { e.preventDefault(); lang = lang === 'en' ? 'id' : 'en'; try { localStorage.setItem('lang', lang); } catch (_) {} route(); };
 window.addEventListener('hashchange', route);
 load().then(route);
