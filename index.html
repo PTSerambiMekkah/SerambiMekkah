@@ -51,13 +51,14 @@ form{max-width:640px}
 .vth{position:relative;aspect-ratio:16/9;border-radius:8px;background:var(--gd) center/cover;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .play{width:56px;height:56px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;padding-left:4px}
 .vth:hover .play{background:var(--g)}.vcard h3{margin:.5em 0 0;font-size:1.15rem}
+#lg{border:1px solid #6f9a80;margin-left:4px}
 @media(max-width:600px){.news a.item{flex-direction:column}.news .item img{width:100%;height:170px}}
 </style>
 </head>
 <body>
 <header><div class="top">
   <a class="brand" href="#beranda"><img src="logo.png" alt="Logo PTSM">Pesantren Terpadu Serambi Mekkah</a>
-  <nav><a href="#beranda">Beranda</a><a href="#tentang">Tentang Kami</a><a href="#berita">Berita</a><a href="#galeri">Galeri</a><a href="#video">Video</a><a href="#ekskul">Ekskul</a><a href="#prestasi">Prestasi</a><a href="#perpustakaan">Perpustakaan</a><a href="#psb">PSB</a><a href="#pembayaran">Pembayaran</a><a href="#kontak">Kontak</a><a href="#admin">Admin</a></nav>
+  <nav><a href="#beranda">Beranda</a><a href="#tentang">Tentang Kami</a><a href="#berita">Berita</a><a href="#galeri">Galeri</a><a href="#video">Video</a><a href="#ekskul">Ekskul</a><a href="#prestasi">Prestasi</a><a href="#perpustakaan">Perpustakaan</a><a href="#psb">PSB</a><a href="#pembayaran">Pembayaran</a><a href="#kontak">Kontak</a><a href="#admin">Admin</a><a href="#" id="lg" title="Language">EN</a></nav>
 </div></header>
 <main id="app"></main>
 <footer><div id="foot"></div></footer>
@@ -88,11 +89,14 @@ const LONG = ['tentang','sejarah','visi','misi','psb_info','donasi'];
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nl = t => esc(t).replace(/\n/g, '<br>');
-const tgl = d => new Date(d).toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'});
+const tgl = d => new Date(d).toLocaleDateString(lang === 'en' ? 'en-US' : 'id-ID', {day:'numeric', month:'long', year:'numeric'});
 
 const ok = !!(CFG.url && CFG.key);
 const sb = ok ? supabase.createClient(CFG.url, CFG.key) : null;
 let S = {...DEF}, user = null;
+let lang = 'id'; try { lang = localStorage.getItem('lang') === 'en' ? 'en' : 'id'; } catch (_) {}
+const c = k => (lang === 'en' && S[k + '_en']) || S[k];
+const pk = (x, k) => (lang === 'en' && x[k + '_en']) || x[k];
 
 async function load() {
   if (!ok) return;
@@ -108,7 +112,7 @@ async function posts(n) {
   const {data} = await q;
   return data || [];
 }
-const item = p => `<a class="item" href="#berita/${p.id}">${p.image_url ? `<img src="${esc(p.image_url)}" alt="">` : ''}<div><small>${tgl(p.created_at)}</small><h3>${esc(p.title)}</h3><p>${esc((p.body || '').slice(0, 140))}…</p></div></a>`;
+const item = p => `<a class="item" href="#berita/${p.id}">${p.image_url ? `<img src="${esc(p.image_url)}" alt="">` : ''}<div><small>${tgl(p.created_at)}</small><h3>${esc(pk(p,'title'))}</h3><p>${esc((pk(p,'body') || '').slice(0, 140))}…</p></div></a>`;
 
 const T = {galeri:'Galeri', video:'Video', ekskul:'Ekstrakurikuler', prestasi:'Prestasi', perpustakaan:'Perpustakaan'};
 async function items(t) {
@@ -126,33 +130,62 @@ const vid = u => {
   return {emb: '', th: ''};
 };
 
+const EN = {
+  'Beranda':'Home','Tentang Kami':'About Us','Berita':'News','Galeri':'Gallery','Video':'Video','Ekskul':'Extracurricular','Prestasi':'Achievements','Perpustakaan':'Library','PSB':'Admissions','Pembayaran':'Payment','Kontak':'Contact',
+  'Daftar santri baru':'Apply now','Kenali kami':'About us','Profil singkat':'Profile','Berita terbaru':'Latest news','Semua berita':'All news','Belum ada berita.':'No news yet.',
+  'Sejarah':'History','Visi':'Vision','Misi':'Mission','Kembali ke berita':'Back to news','Berita tidak ditemukan':'News not found',
+  'Ekstrakurikuler':'Extracurricular Activities','Belum ada data.':'No data yet.','Buka':'Open','Tonton video':'Watch video',
+  'Pendaftaran Santri Baru':'New Student Admission','Nama lengkap calon santri':"Applicant's full name",'Jenis kelamin':'Gender','Laki-laki':'Male','Perempuan':'Female',
+  'Tempat lahir':'Place of birth','Tanggal lahir':'Date of birth','Asal sekolah':'Previous school','Jenjang yang dituju':'Level applying for',
+  'Nama orang tua / wali':"Parent / guardian's name",'No. HP / WhatsApp wali':"Guardian's phone / WhatsApp",'Alamat lengkap':'Full address','Kirim pendaftaran':'Submit application',
+  'Terima kasih, pendaftaran sudah kami terima. Panitia akan menghubungi wali melalui nomor yang diisi.':'Thank you, we have received your application. The committee will contact the guardian via the number provided.',
+  'Telepon / WhatsApp:':'Phone / WhatsApp:'
+};
+function tr(root) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = w.nextNode())) {
+    if (n.parentElement.closest('#lg, script, style, textarea')) continue;
+    if (n._o === undefined) n._o = n.nodeValue;
+    const t = n._o.trim();
+    const k = EN[t] ? t : Object.keys(EN).find(x => x.endsWith(':') && t.startsWith(x));
+    n.nodeValue = lang === 'en' && k ? n._o.replace(k, EN[k]) : n._o;
+  }
+}
 async function route() {
+  await route0();
+  document.documentElement.lang = lang;
+  $('#lg').textContent = lang === 'en' ? 'ID' : 'EN';
+  if (!location.hash.startsWith('#admin')) tr(document.body);
+}
+
+async function route0() {
   const [r, id] = (location.hash.slice(1) || 'beranda').split('/');
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + r));
   const A = $('#app'); window.scrollTo(0, 0);
-  $('#foot').innerHTML = `<b>Pesantren Terpadu Serambi Mekkah</b><br>${esc(S.alamat)}${S.telepon ? '<br>' + nl(S.telepon) : ''}${S.email ? '<br>' + esc(S.email) : ''}<br><small>© ${new Date().getFullYear()} Yayasan Pendidikan Bahar Yusuf Padang Panjang</small>`;
+  $('#foot').innerHTML = `<b>Pesantren Terpadu Serambi Mekkah</b><br>${esc(c('alamat'))}${S.telepon ? '<br>' + nl(S.telepon) : ''}${S.email ? '<br>' + esc(S.email) : ''}<br><small>© ${new Date().getFullYear()} Yayasan Pendidikan Bahar Yusuf Padang Panjang</small>`;
 
   if (r === 'beranda') {
     const ps = await posts(3);
-    A.innerHTML = `<section class="hero"><div><div class="tx"><h1>${esc(S.hero_title)}</h1><p>${esc(S.hero_sub)}</p><a class="btn" href="#psb">Daftar santri baru</a> <a href="#tentang" style="color:#fff;margin-left:14px">Kenali kami</a></div><img src="logo.png" alt="Logo PTSM"></div></section>
-    <section class="wrap"><h2>Profil singkat</h2><p>${nl(S.tentang)}</p></section>
+    A.innerHTML = `<section class="hero"><div><div class="tx"><h1>${esc(c('hero_title'))}</h1><p>${esc(c('hero_sub'))}</p><a class="btn" href="#psb">Daftar santri baru</a> <a href="#tentang" style="color:#fff;margin-left:14px">Kenali kami</a></div><img src="logo.png" alt="Logo PTSM"></div></section>
+    <section class="wrap"><h2>Profil singkat</h2><p>${nl(c('tentang'))}</p></section>
     <section class="wrap news"><div class="bar"><h2>Berita terbaru</h2><a href="#berita">Semua berita</a></div>${ps.map(item).join('') || '<p>Belum ada berita.</p>'}</section>`;
   } else if (r === 'tentang') {
-    A.innerHTML = `<section class="wrap"><h2>Sejarah</h2><p>${nl(S.sejarah)}</p><h2>Visi</h2><p>${nl(S.visi)}</p><h2>Misi</h2><p>${nl(S.misi)}</p></section>`;
+    A.innerHTML = `<section class="wrap"><h2>Sejarah</h2><p>${nl(c('sejarah'))}</p><h2>Visi</h2><p>${nl(c('visi'))}</p><h2>Misi</h2><p>${nl(c('misi'))}</p></section>`;
   } else if (r === 'berita' && !id) {
     const ps = await posts();
     A.innerHTML = `<section class="wrap news"><h2>Berita</h2>${ps.map(item).join('') || '<p>Belum ada berita.</p>'}</section>`;
   } else if (r === 'berita') {
     const {data} = ok ? await sb.from('posts').select('*').eq('id', id).maybeSingle() : {};
     A.innerHTML = data
-      ? `<section class="wrap post"><a href="#berita">Kembali ke berita</a><h2>${esc(data.title)}</h2><div class="meta">${tgl(data.created_at)}</div>${data.image_url ? `<img class="cover" src="${esc(data.image_url)}" alt="">` : ''}<p>${nl(data.body)}</p></section>`
+      ? `<section class="wrap post"><a href="#berita">Kembali ke berita</a><h2>${esc(pk(data,'title'))}</h2><div class="meta">${tgl(data.created_at)}</div>${data.image_url ? `<img class="cover" src="${esc(data.image_url)}" alt="">` : ''}<p>${nl(pk(data,'body'))}</p></section>`
       : '<section class="wrap"><h2>Berita tidak ditemukan</h2><a href="#berita">Kembali ke berita</a></section>';
   } else if (r === 'pembayaran') {
-    A.innerHTML = `<section class="wrap"><h2>Pembayaran</h2><p>${nl(S.donasi)}</p></section>`;
+    A.innerHTML = `<section class="wrap"><h2>Pembayaran</h2><p>${nl(c('donasi'))}</p></section>`;
   } else if (r === 'psb') {
-    A.innerHTML = `<section class="wrap"><h2>Pendaftaran Santri Baru</h2><p>${nl(S.psb_info)}</p>${ok ? `<form id="rf">
+    A.innerHTML = `<section class="wrap"><h2>Pendaftaran Santri Baru</h2><p>${nl(c('psb_info'))}</p>${ok ? `<form id="rf">
       <label>Nama lengkap calon santri<input name="nama" required></label>
-      <label>Jenis kelamin<select name="jenis_kelamin"><option>Laki-laki</option><option>Perempuan</option></select></label>
+      <label>Jenis kelamin<select name="jenis_kelamin"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></label>
       <label>Tempat lahir<input name="tempat_lahir" required></label>
       <label>Tanggal lahir<input type="date" name="tanggal_lahir" required></label>
       <label>Asal sekolah<input name="asal_sekolah" required></label>
@@ -167,9 +200,10 @@ async function route() {
       const {error} = await sb.from('pendaftar').insert(Object.fromEntries(new FormData(rf)));
       if (error) return alert('Gagal mengirim: ' + error.message);
       rf.outerHTML = '<p class="note">Terima kasih, pendaftaran sudah kami terima. Panitia akan menghubungi wali melalui nomor yang diisi.</p>';
+      tr($('#app'));
     };
   } else if (T[r]) {
-    const xs = await items(r); let h;
+    const xs = (await items(r)).map(x => ({...x, title: pk(x,'title'), body: pk(x,'body')})); let h;
     if (r === 'galeri') h = `<div class="gal">${xs.map(x => `<figure><img src="${safe(x.image_url)}" alt="${esc(x.title)}" loading="lazy"><figcaption>${esc(x.title)}</figcaption></figure>`).join('')}</div>`;
     else if (r === 'video') h = `<div class="vgrid">${xs.map(x => { const e = vid(x.url), th = x.image_url || e.th; return `<div class="vcard"><div class="vth" data-emb="${esc(e.emb)}" data-u="${safe(x.url)}"${th ? ` style="background-image:url('${safe(th)}')"` : ''}><span class="play">&#9654;</span></div><h3>${esc(x.title)}</h3></div>`; }).join('')}</div>`;
     else h = `<div class="list">${xs.map(x => `<div><h3>${esc(x.title)}</h3><p>${nl(x.body)}</p>${x.url ? `<a href="${safe(x.url)}" target="_blank" rel="noopener">Buka</a>` : ''}${x.image_url ? `<img src="${safe(x.image_url)}" alt="">` : ''}</div>`).join('')}</div>`;
@@ -179,7 +213,7 @@ async function route() {
       else window.open(d.dataset.u, '_blank', 'noopener');
     });
   } else if (r === 'kontak') {
-    A.innerHTML = `<section class="wrap"><h2>Kontak</h2><p>${nl(S.alamat)}</p>${(() => { const tl = String(S.telepon || '').split('\n').map(x => x.trim()).filter(Boolean); return tl.length > 1 ? `<p>Telepon / WhatsApp:</p><ol>${tl.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : tl.length ? `<p>Telepon / WhatsApp: ${esc(tl[0])}</p>` : ''; })()}${S.email ? `<p>Email: ${esc(S.email)}</p>` : ''}</section>`;
+    A.innerHTML = `<section class="wrap"><h2>Kontak</h2><p>${nl(c('alamat'))}</p>${(() => { const tl = String(S.telepon || '').split('\n').map(x => x.trim()).filter(Boolean); return tl.length > 1 ? `<p>Telepon / WhatsApp:</p><ol>${tl.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : tl.length ? `<p>Telepon / WhatsApp: ${esc(tl[0])}</p>` : ''; })()}${S.email ? `<p>Email: ${esc(S.email)}</p>` : ''}</section>`;
   } else if (r === 'admin') {
     adminPage();
   } else {
@@ -203,21 +237,25 @@ async function adminPage() {
   const ps = await posts();
   A.innerHTML = `<section class="wrap"><div class="bar"><h2>Panel admin</h2><button id="out" class="btn o">Keluar</button></div>
   <h3>Isi situs</h3>
-  <form id="sf">${Object.keys(DEF).map(k => `<label>${LBL[k]}<textarea name="${k}" rows="${LONG.includes(k) ? 5 : 2}">${esc(S[k])}</textarea></label>`).join('')}<p><button class="btn">Simpan isi situs</button></p></form>
+  <form id="sf">${Object.keys(DEF).map(k => `<label>${LBL[k]}<textarea name="${k}" rows="${LONG.includes(k) ? 5 : 2}">${esc(S[k])}</textarea></label>` + (['telepon','email'].includes(k) ? '' : `<label>${LBL[k]} (English)<textarea name="${k}_en" rows="${LONG.includes(k) ? 5 : 2}">${esc(S[k + '_en'] || '')}</textarea></label>`)).join('')}<p><button class="btn">Simpan isi situs</button></p></form>
   <h3>Tulis berita</h3>
   <form id="pf"><input type="hidden" name="pid"><input type="hidden" name="image_url">
     <label>Judul<input name="title" required></label>
+    <label>Judul (English, boleh kosong)<input name="title_en"></label>
     <label>Foto (boleh kosong)<input type="file" name="file" accept="image/*"></label>
     <label>Isi berita<textarea name="body" rows="8" required></textarea></label>
+    <label>Isi berita (English, boleh kosong)<textarea name="body_en" rows="8"></textarea></label>
     <p><button class="btn">Terbitkan berita</button></p></form>
   <h3>Daftar berita</h3>
   ${ps.map(p => `<div class="row"><span>${esc(p.title)}</span><span><a href="#" data-e="${p.id}">Edit</a> | <a href="#" data-d="${p.id}">Hapus</a></span></div>`).join('') || '<p>Belum ada berita.</p>'}
   <h3>Galeri, video, ekskul, prestasi</h3>
   <form id="xf"><label>Jenis<select name="type">${Object.keys(T).map(k => `<option value="${k}">${T[k]}</option>`).join('')}</select></label>
     <label>Judul atau keterangan<input name="title" required></label>
+    <label>Judul atau keterangan (English, boleh kosong)<input name="title_en"></label>
     <label>Foto (wajib untuk galeri; untuk video jadi thumbnail; lainnya boleh kosong)<input type="file" name="file" accept="image/*"></label>
     <label>Link (YouTube untuk video, e-book untuk perpustakaan)<input name="url"></label>
     <label>Deskripsi (untuk ekskul, prestasi, perpustakaan)<textarea name="body" rows="4"></textarea></label>
+    <label>Deskripsi (English, boleh kosong)<textarea name="body_en" rows="4"></textarea></label>
     <p><button class="btn">Tambah</button></p></form>
   <div id="xl"></div>
   <h3>Pendaftar PSB</h3><p><button type="button" id="csv" class="btn o">Unduh CSV</button></p><div id="pl"></div></section>`;
@@ -246,7 +284,7 @@ async function adminPage() {
       if (u.error) return alert('Gagal unggah foto: ' + u.error.message);
       img = sb.storage.from('media').getPublicUrl(n).data.publicUrl;
     }
-    const {error} = await sb.from('items').insert({type: E.type.value, title: E.title.value, body: E.body.value || null, url: E.url.value || null, image_url: img});
+    const {error} = await sb.from('items').insert({type: E.type.value, title: E.title.value, body: E.body.value || null, title_en: E.title_en.value || null, body_en: E.body_en.value || null, url: E.url.value || null, image_url: img});
     if (error) return alert('Gagal menyimpan: ' + error.message);
     e.target.reset(); xlist();
   };
@@ -295,7 +333,7 @@ async function adminPage() {
       if (up.error) return alert('Gagal unggah foto: ' + up.error.message);
       img = sb.storage.from('media').getPublicUrl(n).data.publicUrl;
     }
-    const row = {title: E.title.value, body: E.body.value, image_url: img || null};
+    const row = {title: E.title.value, body: E.body.value, title_en: E.title_en.value || null, body_en: E.body_en.value || null, image_url: img || null};
     const {error} = E.pid.value ? await sb.from('posts').update(row).eq('id', E.pid.value) : await sb.from('posts').insert(row);
     if (error) return alert('Gagal menerbitkan: ' + error.message);
     adminPage();
@@ -304,7 +342,7 @@ async function adminPage() {
   A.querySelectorAll('[data-e]').forEach(a => a.onclick = ev => {
     ev.preventDefault();
     const p = ps.find(x => x.id == a.dataset.e), E = $('#pf').elements;
-    E.pid.value = p.id; E.title.value = p.title; E.body.value = p.body; E.image_url.value = p.image_url || '';
+    E.pid.value = p.id; E.title.value = p.title; E.body.value = p.body; E.title_en.value = p.title_en || ''; E.body_en.value = p.body_en || ''; E.image_url.value = p.image_url || '';
     $('#pf').scrollIntoView();
   });
   A.querySelectorAll('[data-d]').forEach(a => a.onclick = async ev => {
@@ -316,6 +354,7 @@ async function adminPage() {
   });
 }
 
+$('#lg').onclick = e => { e.preventDefault(); lang = lang === 'en' ? 'id' : 'en'; try { localStorage.setItem('lang', lang); } catch (_) {} route(); };
 window.addEventListener('hashchange', route);
 load().then(route);
 </script>
