@@ -46,8 +46,24 @@ footer h4{font:700 .95rem 'Nunito Sans',sans-serif;letter-spacing:.06em;text-tra
 .btn.pill{border-radius:99px;display:inline-flex;gap:8px;align-items:center;padding:11px 20px;box-shadow:0 6px 16px rgba(0,0,0,.3)}
 .fbot{border-top:1px solid rgba(255,255,255,.1);text-align:center;padding:18px 20px;font-size:.9rem}
 .wa{position:fixed;right:20px;bottom:20px;width:54px;height:54px;border-radius:50%;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.35);z-index:9}
+nav a{position:relative}
+nav a::after{content:"";position:absolute;left:8px;right:8px;bottom:2px;height:2px;background:var(--y);transform:scaleX(0);transform-origin:left;transition:transform .3s ease}
+nav a:hover::after,nav a.on::after{transform:scaleX(1)}
+#lg::after{display:none}
+header{transition:box-shadow .3s,background .3s}
+.top{transition:padding .3s}
+.top .brand img{transition:height .3s,transform .5s}.brand:hover img{transform:rotate(6deg)}
+header.sc{background:rgba(12,59,34,.93);backdrop-filter:blur(8px);box-shadow:0 4px 18px rgba(0,0,0,.25)}
+header.sc .top{padding-top:4px;padding-bottom:4px}header.sc .brand img{height:34px}
+.stat:hover,.vcard:hover{translate:0 -6px;box-shadow:0 12px 26px rgba(12,59,34,.15)}
+.btn{transition:translate .2s,filter .2s}.btn:hover{translate:0 -2px}
+.soc a{transition:translate .2s,background .2s}.soc a:hover{translate:0 -4px}
+.tilt{transition:transform .15s ease-out;will-change:transform}
+.gal figure,.vth{position:relative;overflow:hidden}.gal figure{border-radius:6px}
+.gal figure::after,.vth::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-120%);pointer-events:none}
+.gal figure:hover::after,.vth:hover::before{transform:translateX(120%);transition:transform .8s ease}
 #prog{position:fixed;top:0;left:0;height:3px;width:0;background:var(--y);z-index:20;transition:width .1s ease-out;pointer-events:none}
-.rv{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease,translate .3s ease,box-shadow .3s ease}
 .rv.in{opacity:1;transform:none}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
 .stat{background:#fff;border:1px solid #cfdad2;border-radius:12px;padding:22px 12px;text-align:center}
@@ -156,6 +172,17 @@ const vid = u => {
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmt = (n, sfx) => n.toLocaleString(lang === 'en' ? 'en-US' : 'id-ID') + sfx;
+function tilt() {
+  if (calm || matchMedia('(hover: none)').matches) return;
+  document.querySelectorAll('#app .gal img, #app .vth, #app .item img').forEach(el => {
+    el.classList.add('tilt');
+    el.onmousemove = e => {
+      const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      el.style.transform = `perspective(700px) rotateX(${-y * 8}deg) rotateY(${x * 8}deg) scale(1.03)`;
+    };
+    el.onmouseleave = () => { el.style.transform = ''; };
+  });
+}
 function anim() {
   const cn = document.querySelectorAll('#app .cnt');
   if (calm || !('IntersectionObserver' in window)) {
@@ -178,7 +205,8 @@ function anim() {
   }), {threshold: .05});
   document.querySelectorAll('#app .wrap > :not(.stats), #app .item, #app .gal figure, #app .vcard, #app .list > div, #app .hero .tx, #app .hero img, #app .stat').forEach(el => {
     el.classList.add('rv');
-    el.style.transitionDelay = Math.min([...el.parentElement.children].indexOf(el), 5) * 80 + 'ms';
+    const d = Math.min([...el.parentElement.children].indexOf(el), 5) * 80;
+    el.style.transitionDelay = d + 'ms,' + d + 'ms,0s,0s';
     io.observe(el);
   });
   cn.forEach(el => io.observe(el));
@@ -221,7 +249,7 @@ async function route() {
   await route0();
   document.documentElement.lang = lang;
   $('#lg').textContent = lang === 'en' ? 'ID' : 'EN';
-  if (!location.hash.startsWith('#admin')) { tr(document.body); anim(); }
+  if (!location.hash.startsWith('#admin')) { tr(document.body); anim(); tilt(); }
   prog();
 }
 
@@ -436,6 +464,7 @@ async function adminPage() {
 const prog = () => {
   const h = document.documentElement, m = h.scrollHeight - h.clientHeight;
   $('#prog').style.width = (m > 0 ? h.scrollTop / m * 100 : 0) + '%';
+  document.querySelector('header').classList.toggle('sc', h.scrollTop > 20);
 };
 addEventListener('scroll', prog, {passive: true});
 addEventListener('resize', prog);
