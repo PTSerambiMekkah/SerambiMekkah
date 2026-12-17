@@ -105,6 +105,18 @@ form{max-width:640px}
 .vth:hover .play{background:var(--g)}.vcard h3{margin:.5em 0 0;font-size:1.15rem}
 #lg{border:1px solid #6f9a80;margin-left:4px}
 @media(max-width:600px){.news a.item{flex-direction:column}.news .item img{width:100%;height:170px}}
+#bb,#sheet{display:none}
+@media(max-width:760px){
+header nav>a:not(#lg),header nav>.dd{display:none}
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+.wa{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+#bb{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #cfdad2;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:13}
+#bb a,#bb button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border:0;border-radius:8px;background:none;color:var(--m);font:700 .75rem 'Nunito Sans',sans-serif;text-decoration:none;cursor:pointer}
+#bb a.on,#bb button[aria-expanded=true]{background:var(--g);color:#fff}
+#sheet.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:12}
+#sheet>div{position:absolute;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));max-height:65vh;overflow-y:auto;background:#fff;border-radius:16px 16px 0 0;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#sheet a{padding:11px 12px;border:1px solid #cfdad2;border-radius:10px;color:var(--t);font-weight:700;text-decoration:none}
+}
 </style>
 </head>
 <body>
@@ -113,6 +125,8 @@ form{max-width:640px}
   <a class="brand" href="#beranda"><img src="logo.png" alt="Logo PTSM">Pesantren Terpadu Serambi Mekkah</a>
   <nav><a href="#beranda">Beranda</a><div class="dd"><button type="button" class="ddb" aria-haspopup="true" aria-expanded="false">Tentang Kami<svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddp"><div class="ddi"><a href="#tentang/profil">Profil Pesantren</a><a href="#tentang/sejarah">Sejarah</a><a href="#tentang/visi">Visi &amp; Misi</a></div></div></div><div class="dd"><button type="button" class="ddb" aria-haspopup="true" aria-expanded="false">Kesantrian<svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddp"><div class="ddi"><a href="#ekskul">Ekstrakurikuler</a><a href="#prestasi">Prestasi</a><a href="#galeri">Galeri</a><a href="#video">Video</a></div></div></div><a href="#berita">Berita</a><div class="dd"><button type="button" class="ddb" aria-haspopup="true" aria-expanded="false">Layanan<svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddp"><div class="ddi"><a href="#perpustakaan">Perpustakaan</a><a href="#psb">Penerimaan Santri Baru</a><a href="#pembayaran">Pembayaran</a></div></div></div><a href="#kontak">Kontak</a><a href="#admin">Admin</a><a href="#" id="lg" title="Language">EN</a></nav>
 </div></header>
+<div id="sheet"><div></div></div>
+<nav id="bb"><a href="#beranda"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg><span>Beranda</span></a><button type="button" id="jl" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Jelajahi</span></button><a href="#psb"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h12V7zM12 11v6M9 14h6"/></svg><span>Daftar</span></a><a href="#kontak"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v13H8l-4 4z"/></svg><span>Kontak</span></a></nav>
 <main id="app"></main>
 <footer id="foot"></footer>
 
@@ -241,7 +255,7 @@ const ICON = {
   arrow: svg('<path d="M5 12h14M12 5l7 7-7 7"/>', 16)
 };
 const EN = {
-  'Beranda':'Home','Tentang Kami':'About Us','Berita':'News','Galeri':'Gallery','Video':'Video','Ekskul':'Extracurricular','Prestasi':'Achievements','Perpustakaan':'Library','PSB':'Admissions','Pembayaran':'Payment','Kontak':'Contact',
+  'Beranda':'Home','Jelajahi':'Explore','Daftar':'Apply','Admin':'Admin','Tentang Kami':'About Us','Berita':'News','Galeri':'Gallery','Video':'Video','Ekskul':'Extracurricular','Prestasi':'Achievements','Perpustakaan':'Library','PSB':'Admissions','Pembayaran':'Payment','Kontak':'Contact',
   'Daftar santri baru':'Apply now','Kenali kami':'About us','Profil singkat':'Profile','Berita terbaru':'Latest news','Semua berita':'All news','Belum ada berita.':'No news yet.',
   'Sejarah':'History','Visi':'Vision','Misi':'Mission','Kembali ke berita':'Back to news','Berita tidak ditemukan':'News not found',
   'Ekstrakurikuler':'Extracurricular Activities','Belum ada data.':'No data yet.','Buka':'Open','Tonton video':'Watch video',
@@ -502,6 +516,14 @@ document.querySelectorAll('.ddb').forEach(b => b.onclick = e => {
 document.addEventListener('click', closeDD);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDD(); });
 $('#lg').onclick = e => { e.preventDefault(); lang = lang === 'en' ? 'id' : 'en'; try { localStorage.setItem('lang', lang); } catch (_) {} route(); };
+// menu bawah HP
+document.querySelectorAll('header nav a:not(#lg)').forEach(a => { const x = a.cloneNode(true); x.className = ''; $('#sheet>div').appendChild(x); });
+const sheet = open => { $('#sheet').classList.toggle('open', open); $('#jl').setAttribute('aria-expanded', open); };
+$('#jl').addEventListener('click', () => sheet(!$('#sheet').classList.contains('open')));
+$('#sheet').addEventListener('click', e => { if (e.target.closest('a') || e.target.id === 'sheet') sheet(false); });
+$('#bb').addEventListener('click', e => { if (e.target.closest('a')) sheet(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') sheet(false); });
+addEventListener('hashchange', () => sheet(false));
 window.addEventListener('hashchange', route);
 load().then(route);
 </script>
