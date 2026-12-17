@@ -19,7 +19,7 @@ header{background:var(--gd);position:sticky;top:0;z-index:5}
 .top{max-width:1050px;margin:auto;display:flex;align-items:center;gap:14px;padding:10px 20px;flex-wrap:wrap}
 .top .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 1.2rem Amiri,serif;margin-right:auto}
 .top .brand img{height:44px}
-nav a{color:#d7e8dc;text-decoration:none;padding:6px 10px;border-radius:6px;font-weight:600}
+nav a{color:#d7e8dc;text-decoration:none;padding:6px 8px;border-radius:6px;font-weight:600}
 nav a:hover,nav a.on{color:#fff;background:var(--g)}
 .hero{background:var(--gd);color:#fff;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 2px,transparent 2px 26px),repeating-linear-gradient(-45deg,rgba(255,255,255,.04) 0 2px,transparent 2px 26px)}
 .hero>div{max-width:1050px;margin:auto;padding:70px 20px;display:flex;align-items:center;gap:40px;flex-wrap:wrap}
@@ -53,7 +53,7 @@ form{max-width:640px}
 <body>
 <header><div class="top">
   <a class="brand" href="#beranda"><img src="logo.png" alt="Logo PTSM">Pesantren Terpadu Serambi Mekkah</a>
-  <nav><a href="#beranda">Beranda</a><a href="#tentang">Tentang Kami</a><a href="#berita">Berita</a><a href="#galeri">Galeri</a><a href="#video">Video</a><a href="#ekskul">Ekskul</a><a href="#prestasi">Prestasi</a><a href="#kontak">Kontak</a><a href="#admin">Admin</a></nav>
+  <nav><a href="#beranda">Beranda</a><a href="#tentang">Tentang Kami</a><a href="#berita">Berita</a><a href="#galeri">Galeri</a><a href="#video">Video</a><a href="#ekskul">Ekskul</a><a href="#prestasi">Prestasi</a><a href="#perpustakaan">Perpustakaan</a><a href="#psb">PSB</a><a href="#donasi">Donasi</a><a href="#kontak">Kontak</a><a href="#admin">Admin</a></nav>
 </div></header>
 <main id="app"></main>
 <footer><div id="foot"></div></footer>
@@ -74,10 +74,12 @@ const DEF = {
   misi: 'Tulis misi pesantren di sini.',
   alamat: 'Padang Panjang, Sumatera Barat',
   telepon: '',
-  email: ''
+  email: '',
+  psb_info: 'Tulis syarat, jadwal, dan biaya pendaftaran santri baru di sini.',
+  donasi: 'Tulis informasi donasi di sini: nama bank, nomor rekening, atas nama.'
 };
-const LBL = {hero_title:'Judul beranda',hero_sub:'Kalimat di bawah judul',tentang:'Profil singkat',sejarah:'Sejarah',visi:'Visi',misi:'Misi',alamat:'Alamat',telepon:'Telepon / WhatsApp',email:'Email'};
-const LONG = ['tentang','sejarah','visi','misi'];
+const LBL = {hero_title:'Judul beranda',hero_sub:'Kalimat di bawah judul',tentang:'Profil singkat',sejarah:'Sejarah',visi:'Visi',misi:'Misi',alamat:'Alamat',telepon:'Telepon / WhatsApp',email:'Email',psb_info:'Info PSB (syarat, jadwal, biaya)',donasi:'Info donasi (rekening, atas nama)'};
+const LONG = ['tentang','sejarah','visi','misi','psb_info','donasi'];
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -104,7 +106,7 @@ async function posts(n) {
 }
 const item = p => `<a class="item" href="#berita/${p.id}">${p.image_url ? `<img src="${esc(p.image_url)}" alt="">` : ''}<div><small>${tgl(p.created_at)}</small><h3>${esc(p.title)}</h3><p>${esc((p.body || '').slice(0, 140))}…</p></div></a>`;
 
-const T = {galeri:'Galeri', video:'Video', ekskul:'Ekstrakurikuler', prestasi:'Prestasi'};
+const T = {galeri:'Galeri', video:'Video', ekskul:'Ekstrakurikuler', prestasi:'Prestasi', perpustakaan:'Perpustakaan'};
 async function items(t) {
   if (!ok) return [];
   const {data} = await sb.from('items').select('*').eq('type', t).order('created_at', {ascending:false});
@@ -121,7 +123,7 @@ async function route() {
 
   if (r === 'beranda') {
     const ps = await posts(3);
-    A.innerHTML = `<section class="hero"><div><div class="tx"><h1>${esc(S.hero_title)}</h1><p>${esc(S.hero_sub)}</p><a class="btn" href="#tentang">Kenali kami</a></div><img src="logo.png" alt="Logo PTSM"></div></section>
+    A.innerHTML = `<section class="hero"><div><div class="tx"><h1>${esc(S.hero_title)}</h1><p>${esc(S.hero_sub)}</p><a class="btn" href="#psb">Daftar santri baru</a> <a href="#tentang" style="color:#fff;margin-left:14px">Kenali kami</a></div><img src="logo.png" alt="Logo PTSM"></div></section>
     <section class="wrap"><h2>Profil singkat</h2><p>${nl(S.tentang)}</p></section>
     <section class="wrap news"><div class="bar"><h2>Berita terbaru</h2><a href="#berita">Semua berita</a></div>${ps.map(item).join('') || '<p>Belum ada berita.</p>'}</section>`;
   } else if (r === 'tentang') {
@@ -134,11 +136,32 @@ async function route() {
     A.innerHTML = data
       ? `<section class="wrap post"><a href="#berita">Kembali ke berita</a><h2>${esc(data.title)}</h2><div class="meta">${tgl(data.created_at)}</div>${data.image_url ? `<img class="cover" src="${esc(data.image_url)}" alt="">` : ''}<p>${nl(data.body)}</p></section>`
       : '<section class="wrap"><h2>Berita tidak ditemukan</h2><a href="#berita">Kembali ke berita</a></section>';
+  } else if (r === 'donasi') {
+    A.innerHTML = `<section class="wrap"><h2>Donasi</h2><p>${nl(S.donasi)}</p></section>`;
+  } else if (r === 'psb') {
+    A.innerHTML = `<section class="wrap"><h2>Pendaftaran Santri Baru</h2><p>${nl(S.psb_info)}</p>${ok ? `<form id="rf">
+      <label>Nama lengkap calon santri<input name="nama" required></label>
+      <label>Jenis kelamin<select name="jenis_kelamin"><option>Laki-laki</option><option>Perempuan</option></select></label>
+      <label>Tempat lahir<input name="tempat_lahir" required></label>
+      <label>Tanggal lahir<input type="date" name="tanggal_lahir" required></label>
+      <label>Asal sekolah<input name="asal_sekolah" required></label>
+      <label>Jenjang yang dituju<input name="jenjang" required></label>
+      <label>Nama orang tua / wali<input name="nama_wali" required></label>
+      <label>No. HP / WhatsApp wali<input type="tel" name="hp_wali" required></label>
+      <label>Alamat lengkap<textarea name="alamat" rows="3" required></textarea></label>
+      <p><button class="btn">Kirim pendaftaran</button></p></form>` : '<p class="note">Formulir belum tersambung ke database.</p>'}</section>`;
+    const rf = $('#rf');
+    if (rf) rf.onsubmit = async e => {
+      e.preventDefault();
+      const {error} = await sb.from('pendaftar').insert(Object.fromEntries(new FormData(rf)));
+      if (error) return alert('Gagal mengirim: ' + error.message);
+      rf.outerHTML = '<p class="note">Terima kasih, pendaftaran sudah kami terima. Panitia akan menghubungi wali melalui nomor yang diisi.</p>';
+    };
   } else if (T[r]) {
     const xs = await items(r); let h;
     if (r === 'galeri') h = `<div class="gal">${xs.map(x => `<figure><img src="${safe(x.image_url)}" alt="${esc(x.title)}" loading="lazy"><figcaption>${esc(x.title)}</figcaption></figure>`).join('')}</div>`;
     else if (r === 'video') h = xs.map(x => `<div style="margin-bottom:28px"><h3>${esc(x.title)}</h3>${yt(x.url) ? `<iframe class="vid" src="${yt(x.url)}" allowfullscreen loading="lazy"></iframe>` : `<a href="${safe(x.url)}">Tonton video</a>`}</div>`).join('');
-    else h = `<div class="list">${xs.map(x => `<div><h3>${esc(x.title)}</h3><p>${nl(x.body)}</p>${x.image_url ? `<img src="${safe(x.image_url)}" alt="">` : ''}</div>`).join('')}</div>`;
+    else h = `<div class="list">${xs.map(x => `<div><h3>${esc(x.title)}</h3><p>${nl(x.body)}</p>${x.url ? `<a href="${safe(x.url)}" target="_blank" rel="noopener">Buka</a>` : ''}${x.image_url ? `<img src="${safe(x.image_url)}" alt="">` : ''}</div>`).join('')}</div>`;
     A.innerHTML = `<section class="wrap"><h2>${T[r]}</h2>${h || '<p>Belum ada data.</p>'}</section>`;
   } else if (r === 'kontak') {
     A.innerHTML = `<section class="wrap"><h2>Kontak</h2><p>${nl(S.alamat)}</p>${S.telepon ? `<p>Telepon / WhatsApp: ${esc(S.telepon)}</p>` : ''}${S.email ? `<p>Email: ${esc(S.email)}</p>` : ''}</section>`;
@@ -178,10 +201,11 @@ async function adminPage() {
   <form id="xf"><label>Jenis<select name="type">${Object.keys(T).map(k => `<option value="${k}">${T[k]}</option>`).join('')}</select></label>
     <label>Judul atau keterangan<input name="title" required></label>
     <label>Foto (wajib untuk galeri, lainnya boleh kosong)<input type="file" name="file" accept="image/*"></label>
-    <label>Link YouTube (khusus video)<input name="url"></label>
-    <label>Deskripsi (untuk ekskul dan prestasi)<textarea name="body" rows="4"></textarea></label>
+    <label>Link (YouTube untuk video, e-book untuk perpustakaan)<input name="url"></label>
+    <label>Deskripsi (untuk ekskul, prestasi, perpustakaan)<textarea name="body" rows="4"></textarea></label>
     <p><button class="btn">Tambah</button></p></form>
-  <div id="xl"></div></section>`;
+  <div id="xl"></div>
+  <h3>Pendaftar PSB</h3><p><button type="button" id="csv" class="btn o">Unduh CSV</button></p><div id="pl"></div></section>`;
 
   $('#out').onclick = async () => { await sb.auth.signOut(); user = null; route(); };
 
@@ -212,6 +236,29 @@ async function adminPage() {
     e.target.reset(); xlist();
   };
   xlist();
+
+  let pd = [];
+  const plist = async () => {
+    const {data} = await sb.from('pendaftar').select('*').order('created_at', {ascending:false});
+    pd = data || [];
+    $('#pl').innerHTML = pd.map(x => `<div class="row"><span><b>${esc(x.nama)}</b> (${esc(x.jenjang)}), wali: ${esc(x.nama_wali)}, ${esc(x.hp_wali)}</span><a href="#" data-p="${x.id}">Hapus</a></div>`).join('') || '<p>Belum ada pendaftar.</p>';
+    document.querySelectorAll('[data-p]').forEach(a => a.onclick = async ev => {
+      ev.preventDefault();
+      if (!confirm('Hapus pendaftar ini?')) return;
+      const {error} = await sb.from('pendaftar').delete().eq('id', a.dataset.p);
+      if (error) return alert('Gagal menghapus: ' + error.message);
+      plist();
+    });
+  };
+  $('#csv').onclick = () => {
+    const k = ['nama','jenis_kelamin','tempat_lahir','tanggal_lahir','asal_sekolah','jenjang','nama_wali','hp_wali','alamat','created_at'];
+    const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const csv = [k.join(','), ...pd.map(x => k.map(c => q(x[c])).join(','))].join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], {type: 'text/csv'}));
+    a.download = 'pendaftar-psb.csv'; a.click();
+  };
+  plist();
 
   $('#sf').onsubmit = async e => {
     e.preventDefault();
