@@ -333,6 +333,7 @@ async function route0() {
     A.innerHTML = `<section class="wrap"><h2>Pembayaran</h2><p>${nl(c('donasi'))}</p></section>`;
   } else if (r === 'psb') {
     A.innerHTML = `<section class="wrap"><h2>Pendaftaran Santri Baru</h2><p>${nl(c('psb_info'))}</p>${ok ? `<form id="rf">
+      <input name="situs_web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px">
       <label>Nama lengkap calon santri<input name="nama" required></label>
       <label>Jenis kelamin<select name="jenis_kelamin"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></label>
       <label>Tempat lahir<input name="tempat_lahir" required></label>
@@ -344,9 +345,14 @@ async function route0() {
       <label>Alamat lengkap<textarea name="alamat" rows="3" required></textarea></label>
       <p><button class="btn">Kirim pendaftaran</button></p></form>` : '<p class="note">Formulir belum tersambung ke database.</p>'}</section>`;
     const rf = $('#rf');
+    const mulai = Date.now();
     if (rf) rf.onsubmit = async e => {
       e.preventDefault();
-      const {error} = await sb.from('pendaftar').insert(Object.fromEntries(new FormData(rf)));
+      const {situs_web, ...data} = Object.fromEntries(new FormData(rf));
+      if (situs_web || Date.now() - mulai < 4000) return alert('Kiriman ditolak. Tunggu sebentar lalu coba lagi.');
+      const btn = rf.querySelector('button'); btn.disabled = true;
+      const {error} = await sb.from('pendaftar').insert(data);
+      btn.disabled = false;
       if (error) return alert('Gagal mengirim: ' + error.message);
       rf.outerHTML = '<p class="note">Terima kasih, pendaftaran sudah kami terima. Panitia akan menghubungi wali melalui nomor yang diisi.</p>';
       tr($('#app'));
