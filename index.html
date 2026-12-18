@@ -139,13 +139,19 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 .dts{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:8px;z-index:2}
 .dt{width:10px;height:10px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.5);cursor:pointer}.dt.on{background:var(--y);width:24px;border-radius:6px}
 @media(prefers-reduced-motion:reduce){.hero::after,.blob,.pulse{animation:none}.sli{transition:none}}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px}
+.pc{background:#fff;border:1px solid #cfdad2;border-radius:14px;padding:22px 14px;text-align:center;transition:translate .25s,box-shadow .25s}
+.pc:hover{translate:0 -6px;box-shadow:0 12px 26px rgba(12,59,34,.15)}
+.pc img,.pc .ph{width:130px;height:130px;border-radius:50%;object-fit:cover;object-position:top;margin:0 auto 12px;display:block;border:4px solid var(--y)}
+.pc .ph{display:flex;align-items:center;justify-content:center;background:var(--g);color:#fff;font:700 2.6rem 'Amiri',serif}
+.pc h3{margin:.2em 0;font-size:1.05rem}.pc p{margin:0;color:var(--m);font-size:.92rem}
 </style>
 </head>
 <body>
 <div id="prog"></div>
 <header><div class="top">
   <a class="brand" href="#beranda"><img src="logo.png" alt="Logo PTSM">Pesantren Terpadu Serambi Mekkah</a>
-  <nav><a href="#beranda">Beranda</a><div class="dd"><button type="button" class="ddb" aria-haspopup="true" aria-expanded="false">Tentang Kami<svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddp"><div class="ddi"><a href="#tentang/profil">Profil Pesantren</a><a href="#tentang/sejarah">Sejarah</a><a href="#tentang/visi">Visi &amp; Misi</a></div></div></div><div class="dd"><button type="button" class="ddb" aria-haspopup="true" aria-expanded="false">Kesantrian<svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddp"><div class="ddi"><a href="#ekskul">Ekstrakurikuler</a><a href="#prestasi">Prestasi</a><a href="#galeri">Galeri</a><a href="#video">Video</a></div></div></div><a href="#berita">Berita</a><div class="dd"><button type="button" class="ddb" aria-haspopup="true" aria-expanded="false">Layanan<svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddp"><div class="ddi"><a href="#perpustakaan">Perpustakaan</a><a href="#psb">Penerimaan Santri Baru</a><a href="#pembayaran">Pembayaran</a></div></div></div><a href="#kontak">Kontak</a><a href="#admin">Admin</a><a href="#" id="lg" title="Language">EN</a></nav>
+  <nav><a href="#beranda">Beranda</a><div class="dd"><button type="button" class="ddb" aria-haspopup="true" aria-expanded="false">Tentang Kami<svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddp"><div class="ddi"><a href="#tentang/profil">Profil Pesantren</a><a href="#tentang/sejarah">Sejarah</a><a href="#tentang/visi">Visi &amp; Misi</a><a href="#pimpinan">Pimpinan &amp; Struktur</a></div></div></div><div class="dd"><button type="button" class="ddb" aria-haspopup="true" aria-expanded="false">Kesantrian<svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddp"><div class="ddi"><a href="#ekskul">Ekstrakurikuler</a><a href="#prestasi">Prestasi</a><a href="#galeri">Galeri</a><a href="#video">Video</a></div></div></div><a href="#berita">Berita</a><div class="dd"><button type="button" class="ddb" aria-haspopup="true" aria-expanded="false">Layanan<svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddp"><div class="ddi"><a href="#perpustakaan">Perpustakaan</a><a href="#psb">Penerimaan Santri Baru</a><a href="#pembayaran">Pembayaran</a></div></div></div><a href="#kontak">Kontak</a><a href="#admin">Admin</a><a href="#" id="lg" title="Language">EN</a></nav>
 </div></header>
 <div id="sheet"><div></div></div>
 <nav id="bb"><a href="#beranda"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg><span>Beranda</span></a><button type="button" id="jl" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Jelajahi</span></button><a href="#psb"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h12V7zM12 11v6M9 14h6"/></svg><span>Daftar</span></a><a href="#kontak"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v13H8l-4 4z"/></svg><span>Kontak</span></a></nav>
@@ -207,7 +213,7 @@ async function posts(n) {
 }
 const item = p => `<a class="item" href="#berita/${p.id}">${p.image_url ? `<img src="${esc(p.image_url)}" alt="">` : ''}<div><small>${tgl(p.created_at)}</small><h3>${esc(pk(p,'title'))}</h3><p>${esc((pk(p,'body') || '').slice(0, 140))}…</p></div></a>`;
 
-const T = {galeri:'Galeri', video:'Video', ekskul:'Ekstrakurikuler', prestasi:'Prestasi', perpustakaan:'Perpustakaan'};
+const T = {pimpinan:'Pimpinan & Struktur', galeri:'Galeri', video:'Video', ekskul:'Ekstrakurikuler', prestasi:'Prestasi', perpustakaan:'Perpustakaan'};
 async function items(t) {
   if (!ok) return [];
   const {data} = await sb.from('items').select('*').eq('type', t).order('created_at', {ascending:false});
@@ -256,7 +262,7 @@ function anim() {
     io.unobserve(e.target);
     if (e.target.classList.contains('cnt')) run(e.target); else e.target.classList.add('in');
   }), {threshold: .05});
-  document.querySelectorAll('#app .wrap > :not(.stats), #app .item, #app .gal figure, #app .vcard, #app .list > div, #app .hero .tx, #app .hero img, #app .stat').forEach(el => {
+  document.querySelectorAll('#app .wrap > :not(.stats), #app .item, #app .gal figure, #app .vcard, #app .list > div, #app .hero .tx, #app .hero img, #app .stat, #app .pc').forEach(el => {
     el.classList.add('rv');
     const d = Math.min([...el.parentElement.children].indexOf(el), 5) * 80;
     el.style.transitionDelay = d + 'ms,' + d + 'ms,0s,0s';
@@ -285,7 +291,7 @@ const EN = {
   'Tempat lahir':'Place of birth','Tanggal lahir':'Date of birth','Asal sekolah':'Previous school','Jenjang yang dituju':'Level applying for',
   'Nama orang tua / wali':"Parent / guardian's name",'No. HP / WhatsApp wali':"Guardian's phone / WhatsApp",'Alamat lengkap':'Full address','Kirim pendaftaran':'Submit application',
   'Terima kasih, pendaftaran sudah kami terima. Panitia akan menghubungi wali melalui nomor yang diisi.':'Thank you, we have received your application. The committee will contact the guardian via the number provided.',
-  'Telepon / WhatsApp:':'Phone / WhatsApp:','Tautan':'Links','Ikuti Kami':'Follow Us','Daftar PSB':'Apply','Penerimaan Santri Baru':'Student Admissions','Video Sekolah':'School Videos','Hak cipta dilindungi.':'All rights reserved.','Profil Pesantren':'School Profile','Visi & Misi':'Vision & Mission','Kesantrian':'Student Life','Layanan':'Services'
+  'Telepon / WhatsApp:':'Phone / WhatsApp:','Tautan':'Links','Ikuti Kami':'Follow Us','Daftar PSB':'Apply','Penerimaan Santri Baru':'Student Admissions','Video Sekolah':'School Videos','Hak cipta dilindungi.':'All rights reserved.','Profil Pesantren':'School Profile','Visi & Misi':'Vision & Mission','Pimpinan & Struktur':'Leadership & Structure','Kesantrian':'Student Life','Layanan':'Services'
 };
 function tr(root) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -386,9 +392,10 @@ async function route0() {
       tr($('#app'));
     };
   } else if (T[r]) {
-    const xs = (await items(r)).map(x => ({...x, title: pk(x,'title'), body: pk(x,'body')})); let h;
+    const xs = (r === 'pimpinan' ? (await items(r)).reverse() : await items(r)).map(x => ({...x, title: pk(x,'title'), body: pk(x,'body')})); let h;
     if (r === 'galeri') h = `<div class="gal">${xs.map(x => `<figure><img src="${safe(x.image_url)}" alt="${esc(x.title)}" loading="lazy"><figcaption>${esc(x.title)}</figcaption></figure>`).join('')}</div>`;
     else if (r === 'video') h = `<div class="vgrid">${xs.map(x => { const e = vid(x.url), th = x.image_url || e.th; return `<div class="vcard"><div class="vth" data-emb="${esc(e.emb)}" data-u="${safe(x.url)}"${th ? ` style="background-image:url('${safe(th)}')"` : ''}><span class="play">&#9654;</span></div><h3>${esc(x.title)}</h3></div>`; }).join('')}</div>`;
+    else if (r === 'pimpinan') h = `<div class="pgrid">${xs.map(x => `<div class="pc">${x.image_url ? `<img src="${safe(x.image_url)}" alt="${esc(x.title)}" loading="lazy">` : `<span class="ph">${esc((x.title || '?').trim().charAt(0).toUpperCase())}</span>`}<h3>${esc(x.title)}</h3><p>${esc(x.body || '')}</p></div>`).join('')}</div>`;
     else h = `<div class="list">${xs.map(x => `<div><h3>${esc(x.title)}</h3><p>${nl(x.body)}</p>${x.url ? `<a href="${safe(x.url)}" target="_blank" rel="noopener">Buka</a>` : ''}${x.image_url ? `<img src="${safe(x.image_url)}" alt="">` : ''}</div>`).join('')}</div>`;
     A.innerHTML = `<section class="wrap"><h2>${T[r]}</h2>${h || '<p>Belum ada data.</p>'}</section>`;
     A.querySelectorAll('.vth').forEach(d => d.onclick = () => {
@@ -429,12 +436,12 @@ async function adminPage() {
     <p><button class="btn">Terbitkan berita</button></p></form>
   <h3>Daftar berita</h3>
   ${ps.map(p => `<div class="row"><span>${esc(p.title)}</span><span><a href="#" data-e="${p.id}">Edit</a> | <a href="#" data-d="${p.id}">Hapus</a></span></div>`).join('') || '<p>Belum ada berita.</p>'}
-  <h3>Galeri, video, ekskul, prestasi</h3>
+  <h3>Pimpinan, galeri, video, ekskul, prestasi</h3>
   <form id="xf"><label>Jenis<select name="type">${Object.keys(T).map(k => `<option value="${k}">${T[k]}</option>`).join('')}</select></label>
-    <label>Judul atau keterangan<input name="title" required></label>
+    <label>Judul atau keterangan (untuk Pimpinan: nama lengkap)<input name="title" required></label>
     <label>Foto (wajib untuk galeri; untuk video jadi thumbnail; lainnya boleh kosong)<input type="file" name="file" accept="image/*"></label>
     <label>Link (YouTube untuk video, e-book untuk perpustakaan)<input name="url"></label>
-    <label>Deskripsi (untuk ekskul, prestasi, perpustakaan)<textarea name="body" rows="4"></textarea></label>
+    <label>Deskripsi (untuk ekskul, prestasi, perpustakaan; untuk Pimpinan: jabatan)<textarea name="body" rows="4"></textarea></label>
     <p><button class="btn">Tambah</button></p></form>
   <div id="xl"></div>
   <h3>Pendaftar PSB</h3><p><button type="button" id="csv" class="btn o">Unduh CSV</button></p><div id="pl"></div></section>`;
