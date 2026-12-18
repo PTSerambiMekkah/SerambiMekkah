@@ -6,7 +6,7 @@
 <title>Pesantren Terpadu Serambi Mekkah</title>
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Nunito+Sans:wght@400;600;700&family=Poppins:wght@600;700&family=Libre+Baskerville:ital@1&display=swap" rel="stylesheet">
 <style>
 :root{--g:#15683a;--gd:#0c3b22;--y:#c9971c;--bg:#f4f7f2;--t:#14231a;--m:#5b6b60}
 *{box-sizing:border-box}
@@ -148,14 +148,28 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 .szc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .szc button{border:1px solid #cfdad2;background:#fff;color:var(--t);font:700 .85rem 'Nunito Sans',sans-serif;padding:8px 14px;border-radius:99px;cursor:pointer;transition:background .2s,color .2s}
 .szc button:hover{border-color:var(--g)}.szc button.on{background:var(--g);color:#fff;border-color:var(--g)}
-.sz{position:relative;overflow:hidden;aspect-ratio:2/1;border-radius:14px;border:1px solid #cfdad2;background:#fff;box-shadow:0 8px 24px rgba(12,59,34,.12)}
+.sz{position:relative;overflow:hidden;container-type:inline-size;aspect-ratio:2/1;border-radius:14px;border:1px solid #cfdad2;background:#f4f4f7;box-shadow:0 8px 24px rgba(12,59,34,.12)}
 .sz.z{cursor:zoom-out}
-.szi{position:absolute;inset:0;transform-origin:0 0;transition:transform .7s cubic-bezier(.4,0,.2,1)}
-.szi img{width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.szi{position:absolute;inset:0;transform-origin:0 0;background:url(struktur-bg.webp) center/100% 100%;transition:transform .7s cubic-bezier(.4,0,.2,1);--u:calc(100cqw/1568)}
+.szl{position:absolute;inset:0;width:100%;height:100%}
+.szt{position:absolute;left:0;right:0;top:1.1%;text-align:center;font:700 calc(var(--u)*23)/calc(var(--u)*27) 'Poppins',sans-serif;color:#0a4656}
+.szt span{display:block}
+.szi i{position:absolute;display:block}
+.pb{background:#a3e44b;border-radius:999px}
+.dc{background:#08717f;border-radius:50%}.dg{background:#a3e44b;border-radius:50%}.dp{background:#08717f;border-radius:50%}
+.df{position:absolute;border-radius:50%;object-fit:cover;object-position:top;background:#e8eef0}
+.pt{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;overflow:hidden;color:#0a3f4d;--s:1}
+.pt b{font:700 calc(var(--u)*var(--n)*var(--s))/1.12 'Poppins',sans-serif;max-width:100%}
+.pt em{font:italic 400 calc(var(--u)*var(--j)*var(--s))/1.25 'Libre Baskerville',serif;max-width:100%;white-space:nowrap}
+.pt:not(.t):not(.m):not(.w) b{white-space:nowrap}
 .hz{position:absolute;padding:0;background:transparent;border:2px solid transparent;border-radius:10px;cursor:zoom-in;transition:background .2s,border-color .2s}
 .hz:hover,.hz:focus-visible{border-color:var(--y);background:rgba(240,200,60,.18)}
 .sz.z .hz{pointer-events:none}
 .szn{font-size:.9rem;color:var(--m);margin:10px 0 18px}
+.strow{border:1px solid #cfdad2;border-radius:10px;padding:10px;margin:8px 0;background:#fff}
+.stg{display:flex;gap:10px;align-items:flex-start;margin:6px 0}.stg>div{flex:1}.stg input{margin:2px 0}
+.sth{width:54px;height:54px;border-radius:50%;background:#e8eef0;overflow:hidden;flex:none}.sth img{width:100%;height:100%;object-fit:cover;object-position:top}
+.inl{display:inline-flex;gap:6px;align-items:center;font-weight:400}
 @media(prefers-reduced-motion:reduce){.szi{transition:none}}
 </style>
 </head>
@@ -226,7 +240,7 @@ async function posts(n) {
 }
 const item = p => `<a class="item" href="#berita/${p.id}">${p.image_url ? `<img src="${esc(p.image_url)}" alt="">` : ''}<div><small>${tgl(p.created_at)}</small><h3>${esc(pk(p,'title'))}</h3><p>${esc((pk(p,'body') || '').slice(0, 140))}…</p></div></a>`;
 
-const T = {pimpinan:'Pimpinan & Struktur', galeri:'Galeri', video:'Video', ekskul:'Ekstrakurikuler', prestasi:'Prestasi', perpustakaan:'Perpustakaan'};
+const T = {galeri:'Galeri', video:'Video', ekskul:'Ekstrakurikuler', prestasi:'Prestasi', perpustakaan:'Perpustakaan'};
 async function items(t) {
   if (!ok) return [];
   const {data} = await sb.from('items').select('*').eq('type', t).order('created_at', {ascending:false});
@@ -334,9 +348,78 @@ const SZ = [
   ['PDTL', [840,425,1425,750], [[840,425,1130,750],[1130,590,1425,750]]],
   ["Ma'had Aly", [1130,425,1545,750], [[1130,425,1545,590],[1425,590,1545,750]]]
 ];
-const SZ_HTML = `<div class="szc"><button type="button" class="on" data-i="-1">Semua</button>${SZ.map((z, i) => `<button type="button" data-i="${i}">${esc(z[0])}</button>`).join('')}</div>
-<div class="sz" id="sz"><div class="szi" id="szi"><img src="struktur.webp" alt="Struktur Pimpinan Pesantren Terpadu Serambi Mekkah">${SZ.map((z, i) => (z[2] || [z[1]]).map(q => `<button type="button" class="hz" data-i="${i}" aria-label="${esc(z[0])}" style="left:${q[0] / 15.68}%;top:${q[1] / 7.84}%;width:${(q[2] - q[0]) / 15.68}%;height:${(q[3] - q[1]) / 7.84}%"></button>`).join('')).join('')}</div></div>
-<p class="szn">Pilih bagian di atas atau klik langsung pada bagan untuk memperbesar. Klik lagi untuk kembali. <a href="struktur.webp" target="_blank" rel="noopener">Buka gambar penuh</a></p>`;
+// Posisi tetap di bagan. k=kunci, L=label admin, n/j=nama/jabatan awal, b=kotak pil, c=lingkaran foto (cx,cy,R), f=ukuran huruf (nama, jabatan)
+const SLOTS = [
+  {k:'pimpinan', L:'Pimpinan Pesantren', n:'Abuya H. Heriadi Yahya, S.Pd., M.H', j:'Pimpinan Pesantren', b:[675,82,901,130], c:[699,106,32], f:[14.5,12.5], w:1},
+  {k:'bendahara', L:'Bendahara Pesantren', n:'Amelia Bahar,A.Md', j:'Bendahara Pesantren', b:[297,155.5,511,201], c:[320,178,30.5], f:[16.5,14]},
+  {k:'sekretaris', L:'Sekretaris Pesantren', n:'Dr. H. Albert, S.Pd., M.M', j:'Sekretaris Pesantren', b:[660.5,155,914,201], c:[683.5,178,30.5], f:[16,14]},
+  {k:'spm', L:'SPM', n:'Hendra Kurnia,S.pd.,Gr', j:'SPM', b:[1042.5,158,1256,204], c:[1065,181,30.5], f:[16.5,14]},
+  {k:'staff_keuangan', L:'Staff Keuangan', n:'Rahmi Erdawati, S.E', j:'Staff Keuangan', b:[135,235,352,281.5], c:[157,258,28], f:[16.5,13.5]},
+  {k:'emkk', L:'EMKK', n:'Qomarudin, Lc, M.H', j:'EMKK', b:[1210,235,1427,281.5], c:[1231,258,29], f:[16.5,13.5]},
+  {k:'sekretariat', L:'Sekretariat Pesantren', n:'Surya Rahmadi,S.M', j:'Sekretariat Pesantren', b:[857,217,1061,260.5], c:[878,239,23.5], f:[16.5,14]},
+  {k:'humas', L:'Public Relation', n:'Akhmat Karyadi', j:'Public Relation', b:[511,239,715,282.5], c:[531,261,25.5], f:[16.5,14]},
+  {k:'koordinator', L:'Koordinator Umum', n:'M. Joni Lubis', j:'Koordinator Umum', b:[511.5,308,716.5,351.5], c:[532,329,26.5], f:[16.5,14]},
+  {k:'kepala_pfuk', L:'Kepala PFUK', n:'Resmita,M.Si', j:'Kepala PFUK', b:[206,432,446.5,483], c:[231,457.5,34], f:[17.5,15]},
+  {k:'kepala_pdtl', L:'Kepala PDTL', n:'Ahmad Darmawan,M.H', j:'Kepala PDTL', b:[867,436,1078.5,481], c:[889,458.5,30], f:[15.5,13.5]},
+  {k:'mudir', L:"Mudir / Na'ib Ma'had Aly", n:"Mudir / Na'ib Ma'had Aly", j:'', b:[1311,436.5,1552.5,488], c:[1337,462,34.5], f:[18,0], t:'m'},
+  {k:'biro_akademik', L:'Biro Akademik', n:'M.Mudrik,Lc.M.H', j:'Biro Akademik', b:[1144,488.5,1278,517], c:[1158,502.5,19], f:[10.5,8.8]},
+  {k:'kemahasantrian', L:'Kemahasantrian', n:'Ulin Nuha,Lc.,M.H', j:'Kemahasantrian', b:[1144,535.5,1274.5,563.5], c:[1157,549.5,18.5], f:[10.5,8.8]},
+  {k:'tu_kurikulum', L:'Tata Usaha Kurikulum', n:'Shylfia Rahmadayena,S.Pd', j:'Tata usaha Kurikulum', b:[398.5,491.5,527.5,519], c:[411,505,14.5], f:[10,8.6]},
+  {k:'tu_mibp', L:'Tata Usaha MIBP', n:'Uche Ramadhani', j:'Tata Usaha MIBP', b:[141,512,254.5,541.5], c:[131,527,19.5], f:[10.5,8.8]},
+  {k:'tu_kesiswaan', L:'Tata Usaha Kesiswaan', n:'Suci Nova A,S.Pd', j:'Tata usaha Keisiswaan', b:[414,534,528,562], c:[413,549,15.5], f:[10,8.6]},
+  {k:'waka_pfuk_mibp', L:'Waka PFUK MIBP', n:'Srifa Yanis,S.S', j:'Waka PFUK MIBP', b:[35,611.5,167,644], c:[30,627.5,21.5], f:[10.8,8.8]},
+  {k:'waka_pfuk_smp', L:'Waka PFUK SMP', n:'Nurhazizah Yuslim,S.Pd', j:'Waka PFUK SMP', b:[201.5,612,336.5,644], c:[200,627.5,21.5], f:[10.5,8.8]},
+  {k:'waka_pfuk_sma', L:'Waka PFUK SMA', n:'Masril,S.Pd.I', j:'Waka PFUK SMA', b:[372,611,509.5,643], c:[376,626.5,21.5], f:[10.8,8.8]},
+  {k:'waka_pfuk_ma', L:'Waka PFUK MA', n:'Sonia Eka P,S.Pd.I', j:'Waka PFUK MA', b:[546.5,613,677.5,643], c:[548,628,20.5], f:[10.8,8.8]},
+  {k:'waka_pfuk_madin', L:'Waka PFUK Madin', n:'Yudo Indra P,Lc.,S.Pd', j:'Waka PFUK Madin', b:[709.5,612.5,831.5,642.5], c:[705,627.5,20.5], f:[10.3,8.6]},
+  {k:'waka_aspa', L:'Waka Aspa & Lughoh', n:'Toriq Aziz,Lc.M.H', j:'Waka Aspa & Lughoh', b:[863.5,603.5,998.5,635.5], c:[865,619.5,21.5], f:[10.8,8.8]},
+  {k:'waka_aspi', L:'Waka Aspi & Lughoh', n:"Miftahus Sa'adah,S.pd", j:'Waka Aspi & Lughoh', b:[1058.5,602.5,1191.5,635], c:[1056,618.5,21.5], f:[10.8,8.8]},
+  {k:'waka_lail', L:'Waka Durusul Lail & LT2Q', n:'Asep Saepul M,Lc.,M.H', j:'Waka Durusul Lail & LT2Q', b:[1263,602.5,1411.5,635], c:[1280,618.5,18], f:[10.3,8.4]},
+  {k:'tendik_kelas', L:'Kotak bawah PFUK', n:'TENDIK, TEPENDIK, MUSYRIF, WALI KELAS', j:'', b:[240,690,626.5,748], t:'t', f:[15.5,0]},
+  {k:'tendik_asrama', L:'Kotak bawah PDTL', n:'TENDIK, TEPENDIK, MUSYRIF, WALI ASRAMA', j:'', b:[911.5,687.5,1297.5,745.5], t:'t', f:[15.5,0]},
+  {k:'dosen', L:"Kotak Ma'had Aly", n:'Dosen/Muhadhir', j:'', b:[1324,690,1499.5,737.5], t:'t', f:[15.5,0]}
+];
+const LINES = `<svg class="szl" viewBox="0 0 1568 784" preserveAspectRatio="none" aria-hidden="true">
+<g fill="none" stroke="#08717f" stroke-width="14">
+<rect x="421" y="106" width="724" height="261" rx="16"/>
+<path d="M783.5 106V399M783.5 232.5H860M783.5 260H715M783.5 331.5H717"/>
+<path d="M321 585V413Q321 399 335 399H1412Q1426.5 399 1426.5 413V700"/>
+<path d="M986 399V579M321 180V258M1226.5 200V250M321 504H400M321 548H412M255 531H321M1426.5 504H1230M1426.5 548H1230"/>
+<rect x="67" y="578" width="665" height="93" rx="14"/>
+<path d="M268 578V671M433 578V700M597 578V671"/>
+<rect x="885" y="579" width="465" height="89" rx="14"/>
+<path d="M1123 579V700"/>
+</g>
+<g fill="none" stroke="#08717f" stroke-width="3" stroke-dasharray="7 3">
+<path d="M511 180.8H660M914 180.8H1042M446 460H867M1078 460H1311"/></g></svg>`;
+const sd = (S_, k) => (S_[k] || {});
+function strukturHTML(db) {
+  const e = (v, d) => (v === undefined || v === null) ? d : v;
+  const pills = SLOTS.map(s => {
+    const r = db[s.k] || {}, nama = e(r.nama, s.n), jab = e(r.jabatan, s.j), foto = r.foto_url;
+    const [x0, y0, x1, y1] = s.b, h = y1 - y0, P = (x, y) => `left:${x / 15.68}%;top:${y / 7.84}%`, Z = (w, hh) => `width:${w / 15.68}%;height:${hh / 7.84}%`;
+    let o = '';
+    if (s.c) {
+      const [cx, cy, R] = s.c, rg = R * .76, rp = R * .62;
+      o += `<i class="pb" style="${P(cx, y0)};${Z(x1 - cx, h)}"></i><i class="dc" style="${P(cx - R, cy - R)};${Z(2 * R, 2 * R)}"></i><i class="dg" style="${P(cx - rg, cy - rg)};${Z(2 * rg, 2 * rg)}"></i>`;
+      o += foto ? `<img class="df" src="${safe(foto)}" alt="" loading="lazy" style="${P(cx - rp, cy - rp)};${Z(2 * rp, 2 * rp)}">` : `<i class="dp" style="${P(cx - rp, cy - rp)};${Z(2 * rp, 2 * rp)}"></i>`;
+    } else o += `<i class="pb" style="${P(x0, y0)};${Z(x1 - x0, h)}"></i>`;
+    const tx0 = s.c ? s.c[0] + s.c[2] * .95 : x0, tx1 = x1 - h * .3;
+    o += `<div class="pt${s.t ? ' ' + s.t : ''}${s.w ? ' w' : ''}" style="${P(tx0, y0)};${Z(tx1 - tx0, h)};--n:${s.f[0]};--j:${s.f[1]}"><b>${esc(nama)}</b>${jab ? `<em>${esc(jab)}</em>` : ''}</div>`;
+    return o;
+  }).join('');
+  const hz = SZ.map((z, i) => (z[2] || [z[1]]).map(q => `<button type="button" class="hz" data-i="${i}" aria-label="${esc(z[0])}" style="left:${q[0] / 15.68}%;top:${q[1] / 7.84}%;width:${(q[2] - q[0]) / 15.68}%;height:${(q[3] - q[1]) / 7.84}%"></button>`).join('')).join('');
+  return `<div class="szc"><button type="button" class="on" data-i="-1">Semua</button>${SZ.map((z, i) => `<button type="button" data-i="${i}">${esc(z[0])}</button>`).join('')}</div>
+<div class="sz" id="sz"><div class="szi" id="szi">${LINES}<div class="szt"><span>STRUKTUR PIMPINAN</span><span>PESANTREN TERPADU SERAMBI MEKKAH</span></div>${pills}${hz}</div></div>
+<p class="szn">Pilih bagian di atas atau klik langsung pada bagan untuk memperbesar. Klik lagi untuk kembali.</p>`;
+}
+function szFit() {
+  document.querySelectorAll('#szi .pt').forEach(el => {
+    el.style.setProperty('--s', 1);
+    let s = 1;
+    for (let i = 0; i < 14 && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1); i++) { s -= .06; el.style.setProperty('--s', s.toFixed(2)); }
+  });
+}
 function strukturInit() {
   const box = $('#sz'), im = $('#szi'); if (!box) return;
   let cur = -1;
@@ -354,6 +437,40 @@ function strukturInit() {
   box.onclick = () => { if (cur >= 0) pick(-1); };
   const rs = () => { if (!document.body.contains(box)) return removeEventListener('resize', rs); apply(); };
   addEventListener('resize', rs);
+  szFit(); if (document.fonts) document.fonts.ready.then(szFit);
+}
+// admin: kelola isi bagan
+async function strukturAdmin() {
+  const box = $('#stl'); if (!box) return;
+  const {data, error} = await sb.from('struktur').select('*');
+  if (error) { box.innerHTML = '<p class="note">Tabel struktur belum ada. Jalankan setup7.sql di Supabase SQL Editor.</p>'; return; }
+  const db = Object.fromEntries((data || []).map(r => [r.slot, r]));
+  box.innerHTML = SLOTS.map((s, i) => {
+    const r = db[s.k] || {}, nm = r.nama ?? s.n, jb = r.jabatan ?? s.j, ft = r.foto_url || '';
+    return `<form class="strow" data-k="${s.k}" data-foto="${esc(ft)}"><b>${i + 1}. ${esc(s.L)}</b>
+      <div class="stg"><span class="sth">${ft ? `<img src="${safe(ft)}" alt="">` : ''}</span>
+      <div><input name="nama" value="${esc(nm)}" placeholder="Nama"> ${s.t === 't' || s.t === 'm' ? '' : `<input name="jabatan" value="${esc(jb)}" placeholder="Jabatan">`}
+      ${s.c ? `<input type="file" name="file" accept="image/*"> <label class="inl"><input type="checkbox" name="hapus"> Hapus foto</label>` : ''}</div></div>
+      <button class="btn">Simpan</button></form>`;
+  }).join('');
+  box.querySelectorAll('.strow').forEach(f => f.onsubmit = async e => {
+    e.preventDefault();
+    const E = f.elements, k = f.dataset.k, file = E.file && E.file.files[0]; let foto = f.dataset.foto || null;
+    if (E.hapus && E.hapus.checked) foto = null;
+    if (file) {
+      const n = Date.now() + '-' + file.name.replace(/[^\w.]/g, '_');
+      const u = await sb.storage.from('media').upload(n, file);
+      if (u.error) return alert('Gagal unggah foto: ' + u.error.message);
+      foto = sb.storage.from('media').getPublicUrl(n).data.publicUrl;
+    }
+    const slot = SLOTS.find(x => x.k === k), row = {slot: k, nama: E.nama.value, jabatan: E.jabatan ? E.jabatan.value : (slot.j || ''), foto_url: foto};
+    const {error: er} = await sb.from('struktur').upsert(row);
+    if (er) return alert('Gagal menyimpan: ' + er.message);
+    f.dataset.foto = foto || '';
+    f.querySelector('.sth').innerHTML = foto ? `<img src="${safe(foto)}" alt="">` : '';
+    if (E.file) E.file.value = ''; if (E.hapus) E.hapus.checked = false;
+    alert('Tersimpan.');
+  });
 }
 async function route0() {
   const [r, id] = (location.hash.slice(1) || 'beranda').split('/');
@@ -434,14 +551,16 @@ async function route0() {
       rf.outerHTML = '<p class="note">Terima kasih, pendaftaran sudah kami terima. Panitia akan menghubungi wali melalui nomor yang diisi.</p>';
       tr($('#app'));
     };
+  } else if (r === 'pimpinan') {
+    const {data: sr} = ok ? await sb.from('struktur').select('*') : {};
+    A.innerHTML = `<section class="wrap"><h2>Pimpinan & Struktur</h2>${strukturHTML(Object.fromEntries((sr || []).map(x => [x.slot, x])))}</section>`;
+    strukturInit();
   } else if (T[r]) {
-    const xs = (r === 'pimpinan' ? (await items(r)).reverse() : await items(r)).map(x => ({...x, title: pk(x,'title'), body: pk(x,'body')})); let h;
+    const xs = (await items(r)).map(x => ({...x, title: pk(x,'title'), body: pk(x,'body')})); let h;
     if (r === 'galeri') h = `<div class="gal">${xs.map(x => `<figure><img src="${safe(x.image_url)}" alt="${esc(x.title)}" loading="lazy"><figcaption>${esc(x.title)}</figcaption></figure>`).join('')}</div>`;
     else if (r === 'video') h = `<div class="vgrid">${xs.map(x => { const e = vid(x.url), th = x.image_url || e.th; return `<div class="vcard"><div class="vth" data-emb="${esc(e.emb)}" data-u="${safe(x.url)}"${th ? ` style="background-image:url('${safe(th)}')"` : ''}><span class="play">&#9654;</span></div><h3>${esc(x.title)}</h3></div>`; }).join('')}</div>`;
-    else if (r === 'pimpinan') h = SZ_HTML + (xs.length ? `<h3 style="margin-top:28px">Daftar Pimpinan</h3>` : '') + (xs.length ? `<div class="pgrid">${xs.map(x => `<div class="pc">${x.image_url ? `<img src="${safe(x.image_url)}" alt="${esc(x.title)}" loading="lazy">` : `<span class="ph">${esc((x.title || '?').trim().charAt(0).toUpperCase())}</span>`}<h3>${esc(x.title)}</h3><p>${esc(x.body || '')}</p></div>`).join('')}</div>` : '');
     else h = `<div class="list">${xs.map(x => `<div><h3>${esc(x.title)}</h3><p>${nl(x.body)}</p>${x.url ? `<a href="${safe(x.url)}" target="_blank" rel="noopener">Buka</a>` : ''}${x.image_url ? `<img src="${safe(x.image_url)}" alt="">` : ''}</div>`).join('')}</div>`;
     A.innerHTML = `<section class="wrap"><h2>${T[r]}</h2>${h || '<p>Belum ada data.</p>'}</section>`;
-    if (r === 'pimpinan') strukturInit();
     A.querySelectorAll('.vth').forEach(d => d.onclick = () => {
       if (d.dataset.emb) d.outerHTML = `<iframe class="vid" src="${d.dataset.emb}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
       else window.open(d.dataset.u, '_blank', 'noopener');
@@ -480,16 +599,18 @@ async function adminPage() {
     <p><button class="btn">Terbitkan berita</button></p></form>
   <h3>Daftar berita</h3>
   ${ps.map(p => `<div class="row"><span>${esc(p.title)}</span><span><a href="#" data-e="${p.id}">Edit</a> | <a href="#" data-d="${p.id}">Hapus</a></span></div>`).join('') || '<p>Belum ada berita.</p>'}
-  <h3>Pimpinan, galeri, video, ekskul, prestasi</h3>
+  <h3>Galeri, video, ekskul, prestasi</h3>
   <form id="xf"><label>Jenis<select name="type">${Object.keys(T).map(k => `<option value="${k}">${T[k]}</option>`).join('')}</select></label>
-    <label>Judul atau keterangan (untuk Pimpinan: nama lengkap)<input name="title" required></label>
+    <label>Judul atau keterangan<input name="title" required></label>
     <label>Foto (wajib untuk galeri; untuk video jadi thumbnail; lainnya boleh kosong)<input type="file" name="file" accept="image/*"></label>
     <label>Link (YouTube untuk video, e-book untuk perpustakaan)<input name="url"></label>
-    <label>Deskripsi (untuk ekskul, prestasi, perpustakaan; untuk Pimpinan: jabatan)<textarea name="body" rows="4"></textarea></label>
+    <label>Deskripsi (untuk ekskul, prestasi, perpustakaan)<textarea name="body" rows="4"></textarea></label>
     <p><button class="btn">Tambah</button></p></form>
   <div id="xl"></div>
+  <h3>Struktur pimpinan</h3><details><summary>Ubah nama, jabatan, dan foto (28 posisi)</summary><div id="stl"></div></details>
   <h3>Pendaftar PSB</h3><p><button type="button" id="csv" class="btn o">Unduh CSV</button></p><div id="pl"></div></section>`;
 
+  strukturAdmin();
   $('#out').onclick = async () => { await sb.auth.signOut(); user = null; route(); };
 
   const xlist = async () => {
