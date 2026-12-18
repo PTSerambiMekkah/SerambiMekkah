@@ -145,6 +145,18 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 .pc img,.pc .ph{width:130px;height:130px;border-radius:50%;object-fit:cover;object-position:top;margin:0 auto 12px;display:block;border:4px solid var(--y)}
 .pc .ph{display:flex;align-items:center;justify-content:center;background:var(--g);color:#fff;font:700 2.6rem 'Amiri',serif}
 .pc h3{margin:.2em 0;font-size:1.05rem}.pc p{margin:0;color:var(--m);font-size:.92rem}
+.szc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.szc button{border:1px solid #cfdad2;background:#fff;color:var(--t);font:700 .85rem 'Nunito Sans',sans-serif;padding:8px 14px;border-radius:99px;cursor:pointer;transition:background .2s,color .2s}
+.szc button:hover{border-color:var(--g)}.szc button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.sz{position:relative;overflow:hidden;aspect-ratio:2/1;border-radius:14px;border:1px solid #cfdad2;background:#fff;box-shadow:0 8px 24px rgba(12,59,34,.12)}
+.sz.z{cursor:zoom-out}
+.szi{position:absolute;inset:0;transform-origin:0 0;transition:transform .7s cubic-bezier(.4,0,.2,1)}
+.szi img{width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.hz{position:absolute;padding:0;background:transparent;border:2px solid transparent;border-radius:10px;cursor:zoom-in;transition:background .2s,border-color .2s}
+.hz:hover,.hz:focus-visible{border-color:var(--y);background:rgba(240,200,60,.18)}
+.sz.z .hz{pointer-events:none}
+.szn{font-size:.9rem;color:var(--m);margin:10px 0 18px}
+@media(prefers-reduced-motion:reduce){.szi{transition:none}}
 </style>
 </head>
 <body>
@@ -186,6 +198,7 @@ const LBL = {hero_title:'Judul beranda',hero_sub:'Kalimat di bawah judul',tentan
 const LONG = ['tentang','sejarah','visi','misi','psb_info','donasi','badges','statistik'];
 
 const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nl = t => esc(t).replace(/\n/g, '<br>');
 const tgl = d => new Date(d).toLocaleDateString(lang === 'en' ? 'en-US' : 'id-ID', {day:'numeric', month:'long', year:'numeric'});
@@ -291,7 +304,7 @@ const EN = {
   'Tempat lahir':'Place of birth','Tanggal lahir':'Date of birth','Asal sekolah':'Previous school','Jenjang yang dituju':'Level applying for',
   'Nama orang tua / wali':"Parent / guardian's name",'No. HP / WhatsApp wali':"Guardian's phone / WhatsApp",'Alamat lengkap':'Full address','Kirim pendaftaran':'Submit application',
   'Terima kasih, pendaftaran sudah kami terima. Panitia akan menghubungi wali melalui nomor yang diisi.':'Thank you, we have received your application. The committee will contact the guardian via the number provided.',
-  'Telepon / WhatsApp:':'Phone / WhatsApp:','Tautan':'Links','Ikuti Kami':'Follow Us','Daftar PSB':'Apply','Penerimaan Santri Baru':'Student Admissions','Video Sekolah':'School Videos','Hak cipta dilindungi.':'All rights reserved.','Profil Pesantren':'School Profile','Visi & Misi':'Vision & Mission','Pimpinan & Struktur':'Leadership & Structure','Kesantrian':'Student Life','Layanan':'Services'
+  'Telepon / WhatsApp:':'Phone / WhatsApp:','Tautan':'Links','Ikuti Kami':'Follow Us','Daftar PSB':'Apply','Penerimaan Santri Baru':'Student Admissions','Video Sekolah':'School Videos','Hak cipta dilindungi.':'All rights reserved.','Profil Pesantren':'School Profile','Visi & Misi':'Vision & Mission','Semua':'All','Pimpinan Pesantren':'School Leadership','Bendahara & Keuangan':'Treasury & Finance','Sekretariat & Humas':'Secretariat & PR','Daftar Pimpinan':'Leadership List','Pimpinan & Struktur':'Leadership & Structure','Kesantrian':'Student Life','Layanan':'Services'
 };
 function tr(root) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -312,6 +325,36 @@ async function route() {
   prog();
 }
 
+const SZ = [
+  ['Pimpinan Pesantren', [285,70,1260,215]],
+  ['Bendahara & Keuangan', [120,145,520,295]],
+  ['Sekretariat & Humas', [495,155,1075,355]],
+  ['SPM & EMKK', [1025,145,1435,295]],
+  ['PFUK', [0,425,840,750]],
+  ['PDTL', [840,425,1425,750], [[840,425,1130,750],[1130,590,1425,750]]],
+  ["Ma'had Aly", [1130,425,1545,750], [[1130,425,1545,590],[1425,590,1545,750]]]
+];
+const SZ_HTML = `<div class="szc"><button type="button" class="on" data-i="-1">Semua</button>${SZ.map((z, i) => `<button type="button" data-i="${i}">${esc(z[0])}</button>`).join('')}</div>
+<div class="sz" id="sz"><div class="szi" id="szi"><img src="struktur.webp" alt="Struktur Pimpinan Pesantren Terpadu Serambi Mekkah">${SZ.map((z, i) => (z[2] || [z[1]]).map(q => `<button type="button" class="hz" data-i="${i}" aria-label="${esc(z[0])}" style="left:${q[0] / 15.68}%;top:${q[1] / 7.84}%;width:${(q[2] - q[0]) / 15.68}%;height:${(q[3] - q[1]) / 7.84}%"></button>`).join('')).join('')}</div></div>
+<p class="szn">Pilih bagian di atas atau klik langsung pada bagan untuk memperbesar. Klik lagi untuk kembali. <a href="struktur.webp" target="_blank" rel="noopener">Buka gambar penuh</a></p>`;
+function strukturInit() {
+  const box = $('#sz'), im = $('#szi'); if (!box) return;
+  let cur = -1;
+  const apply = () => {
+    box.classList.toggle('z', cur >= 0);
+    $$('.szc button').forEach(b => b.classList.toggle('on', +b.dataset.i === cur));
+    if (cur < 0) { im.style.transform = 'none'; return; }
+    const q = SZ[cur][1], x = q[0] / 1568, y = q[1] / 784, w = (q[2] - q[0]) / 1568, h = (q[3] - q[1]) / 784;
+    const W = box.clientWidth, H = box.clientHeight, k = Math.min(.96 / w, .96 / h);
+    im.style.transform = `translate(${W / 2 - (x + w / 2) * W * k}px,${H / 2 - (y + h / 2) * H * k}px) scale(${k})`;
+  };
+  const pick = i => { cur = i; apply(); };
+  $$('.szc button').forEach(b => b.onclick = () => pick(+b.dataset.i));
+  $$('.hz').forEach(b => b.onclick = e => { e.stopPropagation(); pick(+b.dataset.i); });
+  box.onclick = () => { if (cur >= 0) pick(-1); };
+  const rs = () => { if (!document.body.contains(box)) return removeEventListener('resize', rs); apply(); };
+  addEventListener('resize', rs);
+}
 async function route0() {
   const [r, id] = (location.hash.slice(1) || 'beranda').split('/');
   const hs = location.hash || '#beranda';
@@ -395,9 +438,10 @@ async function route0() {
     const xs = (r === 'pimpinan' ? (await items(r)).reverse() : await items(r)).map(x => ({...x, title: pk(x,'title'), body: pk(x,'body')})); let h;
     if (r === 'galeri') h = `<div class="gal">${xs.map(x => `<figure><img src="${safe(x.image_url)}" alt="${esc(x.title)}" loading="lazy"><figcaption>${esc(x.title)}</figcaption></figure>`).join('')}</div>`;
     else if (r === 'video') h = `<div class="vgrid">${xs.map(x => { const e = vid(x.url), th = x.image_url || e.th; return `<div class="vcard"><div class="vth" data-emb="${esc(e.emb)}" data-u="${safe(x.url)}"${th ? ` style="background-image:url('${safe(th)}')"` : ''}><span class="play">&#9654;</span></div><h3>${esc(x.title)}</h3></div>`; }).join('')}</div>`;
-    else if (r === 'pimpinan') h = `<div class="pgrid">${xs.map(x => `<div class="pc">${x.image_url ? `<img src="${safe(x.image_url)}" alt="${esc(x.title)}" loading="lazy">` : `<span class="ph">${esc((x.title || '?').trim().charAt(0).toUpperCase())}</span>`}<h3>${esc(x.title)}</h3><p>${esc(x.body || '')}</p></div>`).join('')}</div>`;
+    else if (r === 'pimpinan') h = SZ_HTML + (xs.length ? `<h3 style="margin-top:28px">Daftar Pimpinan</h3>` : '') + (xs.length ? `<div class="pgrid">${xs.map(x => `<div class="pc">${x.image_url ? `<img src="${safe(x.image_url)}" alt="${esc(x.title)}" loading="lazy">` : `<span class="ph">${esc((x.title || '?').trim().charAt(0).toUpperCase())}</span>`}<h3>${esc(x.title)}</h3><p>${esc(x.body || '')}</p></div>`).join('')}</div>` : '');
     else h = `<div class="list">${xs.map(x => `<div><h3>${esc(x.title)}</h3><p>${nl(x.body)}</p>${x.url ? `<a href="${safe(x.url)}" target="_blank" rel="noopener">Buka</a>` : ''}${x.image_url ? `<img src="${safe(x.image_url)}" alt="">` : ''}</div>`).join('')}</div>`;
     A.innerHTML = `<section class="wrap"><h2>${T[r]}</h2>${h || '<p>Belum ada data.</p>'}</section>`;
+    if (r === 'pimpinan') strukturInit();
     A.querySelectorAll('.vth').forEach(d => d.onclick = () => {
       if (d.dataset.emb) d.outerHTML = `<iframe class="vid" src="${d.dataset.emb}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
       else window.open(d.dataset.u, '_blank', 'noopener');
