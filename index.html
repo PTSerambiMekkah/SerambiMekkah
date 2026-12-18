@@ -120,6 +120,25 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 .news .item img{height:auto;object-fit:contain;align-self:flex-start}
 .post img.cover{display:block;width:auto;max-width:100%;height:auto;max-height:none;margin:12px auto}
 @media(max-width:600px){.news .item img{width:100%;height:auto;align-self:stretch}}
+.hero{position:relative;overflow:hidden}
+.hero>div{position:relative;z-index:1}
+.hero::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' fill='none' stroke='white' stroke-width='1.2'%3E%3Crect x='20' y='20' width='40' height='40'/%3E%3Crect x='20' y='20' width='40' height='40' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='9'/%3E%3C/svg%3E") 0 0/80px 80px;opacity:.08;animation:pat 40s linear infinite;pointer-events:none}
+@keyframes pat{to{background-position:80px 80px}}
+.blob{position:absolute;border-radius:50%;filter:blur(40px);opacity:.3;pointer-events:none;animation:blob 14s ease-in-out infinite alternate}
+.b1{width:320px;height:320px;background:#e0b92e;top:-90px;right:-60px}
+.b2{width:280px;height:280px;background:#3f9b62;bottom:-100px;left:-70px;animation-duration:18s;animation-delay:-6s}
+@keyframes blob{0%{translate:0 0;scale:1;border-radius:50%}50%{translate:30px 24px;scale:1.12;border-radius:42% 58% 55% 45%}100%{translate:-24px 36px;scale:.94;border-radius:55% 45% 40% 60%}}
+.pulse{animation:pls 2.4s ease-out infinite}
+@keyframes pls{0%{box-shadow:0 6px 16px rgba(0,0,0,.3),0 0 0 0 rgba(240,200,60,.65)}70%,100%{box-shadow:0 6px 16px rgba(0,0,0,.3),0 0 0 14px rgba(240,200,60,0)}}
+.slw{padding:0 20px}
+.sl{position:relative;max-width:1050px;margin:28px auto;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--gd);box-shadow:0 10px 28px rgba(12,59,34,.22)}
+.sli{position:absolute;inset:0;margin:0;opacity:0;transition:opacity .9s}.sli.on{opacity:1}
+.sli i{position:absolute;inset:-24px;background-size:cover;background-position:center;filter:blur(24px) brightness(.55)}
+.sli img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.sli figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 18px 34px;color:#fff;font-weight:700;background:linear-gradient(transparent,rgba(0,0,0,.65))}
+.dts{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:8px;z-index:2}
+.dt{width:10px;height:10px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.5);cursor:pointer}.dt.on{background:var(--y);width:24px;border-radius:6px}
+@media(prefers-reduced-motion:reduce){.hero::after,.blob,.pulse{animation:none}.sli{transition:none}}
 </style>
 </head>
 <body>
@@ -302,17 +321,27 @@ async function route0() {
     <div><div class="fbrand"><img src="logo.png" alt="">Pesantren Terpadu Serambi Mekkah</div><p>${esc(c('footer_tagline'))}</p>${bd.length ? `<div class="badges">${bd.map(b => `<span>${esc(b)}</span>`).join('')}</div>` : ''}</div>
     <div class="flinks"><h4>Tautan</h4><a href="#tentang">Tentang Kami</a><a href="#psb">Penerimaan Santri Baru</a><a href="#berita">Berita</a><a href="#galeri">Galeri</a><a href="#video">Video Sekolah</a><a href="#perpustakaan">Perpustakaan</a><a href="#pembayaran">Pembayaran</a><a href="#kontak">Kontak</a></div>
     <div><h4>Kontak</h4><div class="fc">${ICON.pin}<span>${nl(c('alamat'))}</span></div>${tl.map(x => `<div class="fc">${ICON.tel}<span>${esc(x)}</span></div>`).join('')}${S.email ? `<div class="fc">${ICON.mail}<a href="mailto:${esc(S.email)}" style="color:inherit">${esc(S.email)}</a></div>` : ''}</div>
-    <div><h4>Ikuti Kami</h4>${soc ? `<div class="soc">${soc}</div>` : ''}<a class="btn pill" href="#psb">Daftar PSB ${ICON.arrow}</a></div>
+    <div><h4>Ikuti Kami</h4>${soc ? `<div class="soc">${soc}</div>` : ''}<a class="btn pill pulse" href="#psb">Daftar PSB ${ICON.arrow}</a></div>
   </div>
   <div class="fbot"><span>© ${new Date().getFullYear()} Pesantren Terpadu Serambi Mekkah.</span> <span>Hak cipta dilindungi.</span></div>
   ${wa ? `<a class="wa" href="https://wa.me/${wa}" target="_blank" rel="noopener" aria-label="WhatsApp">${ICON.wa}</a>` : ''}`;
 
   if (r === 'beranda') {
     const ps = await posts(3);
-    A.innerHTML = `<section class="hero"><div><div class="tx"><h1>${esc(c('hero_title'))}</h1><p>${esc(c('hero_sub'))}</p><a class="btn" href="#psb">Daftar santri baru</a> <a href="#tentang" style="color:#fff;margin-left:14px">Kenali kami</a></div><img src="logo.png" alt="Logo PTSM"></div></section>
+    const gl = (await items('galeri')).filter(x => x.image_url).slice(0, 6);
+    const slider = gl.length ? `<section class="slw"><div class="sl" id="sl">${gl.map((x, i) => `<figure class="sli${i ? '' : ' on'}"><i style="background-image:url('${safe(x.image_url)}')"></i><img src="${safe(x.image_url)}" alt="" loading="${i ? 'lazy' : 'eager'}">${x.title ? `<figcaption>${esc(x.title)}</figcaption>` : ''}</figure>`).join('')}${gl.length > 1 ? `<div class="dts">${gl.map((x, i) => `<button class="dt${i ? '' : ' on'}" aria-label="Foto ${i + 1}"></button>`).join('')}</div>` : ''}</div></section>` : '';
+    A.innerHTML = `<section class="hero"><i class="blob b1"></i><i class="blob b2"></i><div><div class="tx"><h1>${esc(c('hero_title'))}</h1><p>${esc(c('hero_sub'))}</p><a class="btn pulse" href="#psb">Daftar santri baru</a> <a href="#tentang" style="color:#fff;margin-left:14px">Kenali kami</a></div><img src="logo.png" alt="Logo PTSM"></div></section>
+    ${slider}
     <section class="wrap"><h2>Profil singkat</h2><p>${nl(c('tentang'))}</p></section>
     ${(() => { const st = String(c('statistik') || '').split('\n').map(x => x.trim()).filter(x => x.includes('|')); return st.length ? `<section class="wrap"><div class="stats">${st.map(x => { const [n, ...l] = x.split('|'); const d = parseInt(n.replace(/\D/g, ''), 10) || 0; return `<div class="stat"><b class="cnt" data-t="${d}" data-s="${esc(n.replace(/[\d.,\s]/g, ''))}">0</b><span>${esc(l.join('|').trim())}</span></div>`; }).join('')}</div></section>` : ''; })()}
     <section class="wrap news"><div class="bar"><h2>Berita terbaru</h2><a href="#berita">Semua berita</a></div>${ps.map(item).join('') || '<p>Belum ada berita.</p>'}</section>`;
+    const sl = $('#sl');
+    if (sl) {
+      const sd = [...sl.querySelectorAll('.sli')], dt = [...sl.querySelectorAll('.dt')]; let n = 0, tm;
+      const go = i => { n = (i + sd.length) % sd.length; sd.forEach((x, j) => x.classList.toggle('on', j === n)); dt.forEach((x, j) => x.classList.toggle('on', j === n)); };
+      dt.forEach((x, j) => x.onclick = () => go(j));
+      if (!calm && sd.length > 1) tm = setInterval(() => { if (!document.body.contains(sl)) return clearInterval(tm); if (!sl.matches(':hover')) go(n + 1); }, 5000);
+    }
   } else if (r === 'tentang') {
     const sec = {
       profil: `<h2>Profil Pesantren</h2><p>${nl(c('tentang'))}</p>`,
