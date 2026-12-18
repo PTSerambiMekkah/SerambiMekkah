@@ -71,7 +71,6 @@ header{transition:box-shadow .3s,background .3s}
 .top{transition:padding .3s}
 .top .brand img{transition:height .3s,transform .5s}.brand:hover img{transform:rotate(6deg)}
 header.sc{background:rgba(12,59,34,.93);backdrop-filter:blur(8px);box-shadow:0 4px 18px rgba(0,0,0,.25)}
-header.sc .top{padding-top:4px;padding-bottom:4px}header.sc .brand img{height:34px}
 .stat:hover,.vcard:hover{translate:0 -6px;box-shadow:0 12px 26px rgba(12,59,34,.15)}
 .btn{transition:translate .2s,filter .2s}.btn:hover{translate:0 -2px}
 .soc a{transition:translate .2s,background .2s}.soc a:hover{translate:0 -4px}
@@ -392,25 +391,21 @@ async function adminPage() {
   const ps = await posts();
   A.innerHTML = `<section class="wrap"><div class="bar"><h2>Panel admin</h2><button id="out" class="btn o">Keluar</button></div>
   <h3>Isi situs</h3>
-  <form id="sf">${Object.keys(DEF).map(k => `<label>${LBL[k]}<textarea name="${k}" rows="${LONG.includes(k) ? 5 : 2}">${esc(S[k])}</textarea></label>` + (['telepon','email','facebook','instagram','youtube','tiktok','whatsapp'].includes(k) ? '' : `<label>${LBL[k]} (English)<textarea name="${k}_en" rows="${LONG.includes(k) ? 5 : 2}">${esc(S[k + '_en'] || '')}</textarea></label>`)).join('')}<p><button class="btn">Simpan isi situs</button></p></form>
+  <form id="sf">${Object.keys(DEF).map(k => `<label>${LBL[k]}<textarea name="${k}" rows="${LONG.includes(k) ? 5 : 2}">${esc(S[k])}</textarea></label>`).join('')}<p><button class="btn">Simpan isi situs</button></p></form>
   <h3>Tulis berita</h3>
   <form id="pf"><input type="hidden" name="pid"><input type="hidden" name="image_url">
     <label>Judul<input name="title" required></label>
-    <label>Judul (English, boleh kosong)<input name="title_en"></label>
     <label>Foto (boleh kosong)<input type="file" name="file" accept="image/*"></label>
     <label>Isi berita<textarea name="body" rows="8" required></textarea></label>
-    <label>Isi berita (English, boleh kosong)<textarea name="body_en" rows="8"></textarea></label>
     <p><button class="btn">Terbitkan berita</button></p></form>
   <h3>Daftar berita</h3>
   ${ps.map(p => `<div class="row"><span>${esc(p.title)}</span><span><a href="#" data-e="${p.id}">Edit</a> | <a href="#" data-d="${p.id}">Hapus</a></span></div>`).join('') || '<p>Belum ada berita.</p>'}
   <h3>Galeri, video, ekskul, prestasi</h3>
   <form id="xf"><label>Jenis<select name="type">${Object.keys(T).map(k => `<option value="${k}">${T[k]}</option>`).join('')}</select></label>
     <label>Judul atau keterangan<input name="title" required></label>
-    <label>Judul atau keterangan (English, boleh kosong)<input name="title_en"></label>
     <label>Foto (wajib untuk galeri; untuk video jadi thumbnail; lainnya boleh kosong)<input type="file" name="file" accept="image/*"></label>
     <label>Link (YouTube untuk video, e-book untuk perpustakaan)<input name="url"></label>
     <label>Deskripsi (untuk ekskul, prestasi, perpustakaan)<textarea name="body" rows="4"></textarea></label>
-    <label>Deskripsi (English, boleh kosong)<textarea name="body_en" rows="4"></textarea></label>
     <p><button class="btn">Tambah</button></p></form>
   <div id="xl"></div>
   <h3>Pendaftar PSB</h3><p><button type="button" id="csv" class="btn o">Unduh CSV</button></p><div id="pl"></div></section>`;
@@ -439,7 +434,7 @@ async function adminPage() {
       if (u.error) return alert('Gagal unggah foto: ' + u.error.message);
       img = sb.storage.from('media').getPublicUrl(n).data.publicUrl;
     }
-    const {error} = await sb.from('items').insert({type: E.type.value, title: E.title.value, body: E.body.value || null, title_en: E.title_en.value || null, body_en: E.body_en.value || null, url: E.url.value || null, image_url: img});
+    const {error} = await sb.from('items').insert({type: E.type.value, title: E.title.value, body: E.body.value || null, url: E.url.value || null, image_url: img});
     if (error) return alert('Gagal menyimpan: ' + error.message);
     e.target.reset(); xlist();
   };
@@ -488,7 +483,7 @@ async function adminPage() {
       if (up.error) return alert('Gagal unggah foto: ' + up.error.message);
       img = sb.storage.from('media').getPublicUrl(n).data.publicUrl;
     }
-    const row = {title: E.title.value, body: E.body.value, title_en: E.title_en.value || null, body_en: E.body_en.value || null, image_url: img || null};
+    const row = {title: E.title.value, body: E.body.value, image_url: img || null};
     const {error} = E.pid.value ? await sb.from('posts').update(row).eq('id', E.pid.value) : await sb.from('posts').insert(row);
     if (error) return alert('Gagal menerbitkan: ' + error.message);
     adminPage();
@@ -497,7 +492,7 @@ async function adminPage() {
   A.querySelectorAll('[data-e]').forEach(a => a.onclick = ev => {
     ev.preventDefault();
     const p = ps.find(x => x.id == a.dataset.e), E = $('#pf').elements;
-    E.pid.value = p.id; E.title.value = p.title; E.body.value = p.body; E.title_en.value = p.title_en || ''; E.body_en.value = p.body_en || ''; E.image_url.value = p.image_url || '';
+    E.pid.value = p.id; E.title.value = p.title; E.body.value = p.body; E.image_url.value = p.image_url || '';
     $('#pf').scrollIntoView();
   });
   A.querySelectorAll('[data-d]').forEach(a => a.onclick = async ev => {
@@ -512,7 +507,7 @@ async function adminPage() {
 const prog = () => {
   const h = document.documentElement, m = h.scrollHeight - h.clientHeight;
   $('#prog').style.width = (m > 0 ? h.scrollTop / m * 100 : 0) + '%';
-  document.querySelector('header').classList.toggle('sc', h.scrollTop > 20);
+  const hd = document.querySelector('header'); if (h.scrollTop > 40) hd.classList.add('sc'); else if (h.scrollTop < 10) hd.classList.remove('sc');
 };
 addEventListener('scroll', prog, {passive: true});
 addEventListener('resize', prog);
